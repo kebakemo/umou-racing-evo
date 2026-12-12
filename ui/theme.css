@@ -1,0 +1,729 @@
+.hidden { display: none !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #08090b;
+  font-family: 'Rajdhani', 'Noto Sans JP', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+*, *::before, *::after {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, select {
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+button, button * {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none;
+  touch-action: manipulation;
+}
+.touch-btn, .touch-btn *, #touch-controls-layer, #touch-controls-layer * {
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none;
+  touch-action: none !important;
+}
+#steer-wheel-svg, #steer-wheel-svg * {
+  pointer-events: none !important;
+}
+/* Allow smooth vertical touch scrolling over buttons/cards inside menus & course select */
+#pre-drive-overlay, #pre-drive-overlay button, #pre-drive-overlay button *,
+#main-menu-overlay, #main-menu-overlay button, #main-menu-overlay button *,
+#menu-submodal, #menu-submodal button, #menu-submodal button * {
+  touch-action: pan-y !important;
+}
+.pd-scroll-area {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y !important;
+}
+.mono {
+  font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', monospace; }
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root {
+  --hud-scale: 1;
+}
+.hud-tl { transform: scale(var(--hud-scale)); transform-origin: top left; }
+.hud-tr { transform: scale(var(--hud-scale)); transform-origin: top right; }
+.hud-tc { transform: translateX(-50%) scale(var(--hud-scale)); transform-origin: top center; }
+.hud-bc { transform: translateX(-50%) scale(var(--hud-scale)); transform-origin: bottom center; }
+.hud-bl { transform: scale(var(--hud-scale)); transform-origin: bottom left; }
+.hud-br { transform: scale(var(--hud-scale)); transform-origin: bottom right; }
+.glass {
+  background: rgba(11, 13, 16, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.hud-btn {
+  background: rgba(18, 20, 25, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  border-radius: 2px;
+  transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+.hud-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: rgba(255, 255, 255, 0.30);
+  color: #ffffff;
+}
+.hud-btn-accent {
+  background: #f97316;
+  border: 1px solid #fb923c;
+  color: #090b10;
+  border-radius: 2px;
+}
+.hud-btn-accent:hover { background: #fb923c; }
+.touch-btn {
+  background: rgba(9, 11, 16, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 3px;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.06s ease, background-color 0.06s ease, border-color 0.06s ease;
+}
+.touch-btn:active, .touch-btn.active {
+  background: rgba(249, 115, 22, 0.85);
+  border-color: #f97316;
+  color: #090b10;
+  transform: scale(0.96);
+}
+/* Smartphone / Mobile UI Mode */
+body.mobile-ui #touge-minimap,
+body.mobile-ui #nring-minimap,
+body.mobile-ui #circuit-minimap {
+  display: none !important;
+}
+body.mobile-ui #tacho-cluster {
+  bottom: auto !important;
+  top: 0.35rem !important;
+  left: 50% !important;
+  transform: translateX(-50%) scale(0.56) !important;
+  transform-origin: top center !important;
+}
+body.mobile-ui #hud-top-left {
+  max-width: 44vw;
+}
+body.mobile-ui #hud-top-right {
+  max-width: 44vw;
+}
+/* Never shrink mobile touch controls with --hud-scale; make them huge & translucent in ALL modes */
+body.mobile-ui #touch-controls-layer {
+  bottom: max(0.35rem, env(safe-area-inset-bottom, 0.35rem)) !important;
+  left: 0.3rem !important;
+  right: 0.3rem !important;
+  gap: 0.5rem !important;
+  align-items: flex-end !important;
+}
+body.mobile-ui #ctrl-steer-group {
+  transform: none !important;
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  align-items: stretch !important;
+}
+body.mobile-ui #mobile-steer-buttons {
+  width: 100% !important;
+  gap: 0.35rem !important;
+}
+body.mobile-ui .touch-btn {
+  background: rgba(10, 14, 22, 0.18) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 0.9rem !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+body.mobile-ui .touch-btn:active,
+body.mobile-ui .touch-btn.active {
+  background: rgba(249, 115, 22, 0.42) !important;
+  border-color: rgba(251, 146, 60, 0.9) !important;
+  color: #ffffff !important;
+}
+body.mobile-ui #t-brake.active,
+body.mobile-ui #t-brake:active {
+  background: rgba(244, 63, 94, 0.42) !important;
+  border-color: rgba(251, 113, 133, 0.9) !important;
+}
+body.mobile-ui #t-steer-left,
+body.mobile-ui #t-steer-right {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(10.5rem, 30vh, 18rem) !important;
+  font-size: 2.5rem !important;
+}
+body.mobile-ui #steer-angle-readout {
+  display: none !important;
+}
+body.mobile-ui #ctrl-pedal-group {
+  transform: none !important;
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0.3rem !important;
+}
+body.mobile-ui #ctrl-pedal-aux {
+  width: 100% !important;
+  flex-wrap: wrap !important;
+  gap: 0.25rem !important;
+}
+body.mobile-ui #t-clutch,
+body.mobile-ui #t-ebrake {
+  flex: 1 1 45% !important;
+  width: auto !important;
+  height: 2.1rem !important;
+  font-size: 0.68rem !important;
+  border-radius: 0.55rem !important;
+}
+body.mobile-ui #t-clutch span:last-child,
+body.mobile-ui #t-ebrake span:last-child {
+  display: none !important;
+}
+body.mobile-ui #ctrl-pedal-shifts {
+  width: 100% !important;
+  flex-direction: row !important;
+  gap: 0.35rem !important;
+}
+body.mobile-ui #t-shift-down {
+  order: 1 !important;
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(3.1rem, 8vh, 4.6rem) !important;
+  border-radius: 0.75rem !important;
+  font-size: 1rem !important;
+}
+body.mobile-ui #t-shift-up {
+  order: 2 !important;
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(3.1rem, 8vh, 4.6rem) !important;
+  border-radius: 0.75rem !important;
+  font-size: 1rem !important;
+}
+body.mobile-ui #ctrl-pedal-main {
+  width: 100% !important;
+  gap: 0.35rem !important;
+  justify-content: flex-end !important;
+}
+body.mobile-ui #t-brake,
+body.mobile-ui #t-gas {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(10.5rem, 30vh, 18rem) !important;
+  font-size: 1.18rem !important;
+}
+/* Balanced Smartphone Landscape Layout (~1.3x Ergonomic Size, Compact HUD) */
+body.mobile-ui:not(.mobile-portrait) #hud-top-right {
+  transform: scale(0.66) !important;
+  transform-origin: top right !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-steer-group {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  align-items: flex-start !important;
+}
+body.mobile-ui:not(.mobile-portrait) #mobile-steer-buttons {
+  width: auto !important;
+  gap: 0.55rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #t-steer-left,
+body.mobile-ui:not(.mobile-portrait) #t-steer-right {
+  flex: 0 0 auto !important;
+  width: clamp(6.2rem, 15.6vw, 8.0rem) !important;
+  height: clamp(6.2rem, 24.5vh, 8.3rem) !important;
+  font-size: 2.2rem !important;
+  border-radius: 1.0rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #mobile-steer-joystick {
+  width: clamp(13rem, 32vw, 17rem) !important;
+  height: clamp(6.2rem, 24.5vh, 8.3rem) !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-group {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  flex-direction: row !important;
+  align-items: flex-end !important;
+  gap: 0.45rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-aux {
+  width: auto !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+}
+body.mobile-ui:not(.mobile-portrait) #t-clutch {
+  flex: 0 0 auto !important;
+  width: clamp(3.75rem, 9vw, 4.7rem) !important;
+  height: clamp(4.4rem, 18vh, 5.8rem) !important;
+  font-size: 0.78rem !important;
+  border-radius: 0.75rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-right-col {
+  align-items: flex-end !important;
+  gap: 0.35rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-top-ebrake {
+  width: 100% !important;
+}
+body.mobile-ui:not(.mobile-portrait) #t-ebrake {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(2.25rem, 8.5vh, 2.85rem) !important;
+  font-size: 0.85rem !important;
+  border-radius: 0.7rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-shifts {
+  width: 100% !important;
+  gap: 0.45rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #t-shift-down,
+body.mobile-ui:not(.mobile-portrait) #t-shift-up {
+  height: clamp(2.65rem, 10.4vh, 3.4rem) !important;
+  font-size: 0.96rem !important;
+  border-radius: 0.75rem !important;
+}
+body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-main {
+  width: auto !important;
+  gap: 0.45rem !important;
+  justify-content: flex-end !important;
+}
+body.mobile-ui:not(.mobile-portrait) #t-brake,
+body.mobile-ui:not(.mobile-portrait) #t-gas {
+  flex: 0 0 auto !important;
+  width: clamp(5.8rem, 14.3vw, 7.0rem) !important;
+  height: clamp(6.2rem, 25vh, 8.3rem) !important;
+  padding: 0.3rem 0.25rem !important;
+  font-size: 0.98rem !important;
+  white-space: nowrap !important;
+  border-radius: 1.0rem !important;
+}
+body.mobile-ui #t-gas {
+  border-color: rgba(249, 115, 22, 0.45) !important;
+  background: rgba(249, 115, 22, 0.14) !important;
+}
+body.mobile-ui #t-brake {
+  border-color: rgba(244, 63, 94, 0.42) !important;
+  background: rgba(244, 63, 94, 0.12) !important;
+}
+@media (max-width: 640px) {
+  body.mobile-ui #tacho-cluster {
+    transform: translateX(-50%) scale(0.48) !important;
+  }
+}
+/* Portrait Smartphone Layout */
+body.mobile-portrait #tacho-cluster {
+  top: max(0.25rem, env(safe-area-inset-top, 0.25rem)) !important;
+  right: 0.35rem !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: scale(0.46) !important;
+  transform-origin: top right !important;
+}
+body.mobile-portrait #hud-wrong-way {
+  top: 4.5rem !important;
+  transform: scale(0.88);
+}
+body.mobile-portrait #hud-top-left {
+  top: max(0.5rem, env(safe-area-inset-top, 0.5rem)) !important;
+  left: 0.5rem !important;
+  max-width: 44vw !important;
+}
+body.mobile-portrait #hud-top-right {
+  top: 7.4rem !important;
+  right: 0.5rem !important;
+  max-width: 44vw !important;
+}
+body.mobile-portrait #score-card {
+  min-width: 112px !important;
+  padding: 0.35rem 0.55rem !important;
+}
+body.mobile-portrait #course-navi-card {
+  display: none !important;
+}
+body.mobile-portrait #steer-wheel-wrap {
+  width: 8.5rem !important;
+  height: 8.5rem !important;
+}
+/* Clean Sketch Layout for Smartphone Race & Time Attack */
+body.mobile-ui.race-active #hud-top-left {
+  top: max(0.5rem, env(safe-area-inset-top, 0.5rem)) !important;
+  left: 0.5rem !important;
+}
+body.mobile-ui.race-active #nring-mode-hud {
+  top: calc(max(0.5rem, env(safe-area-inset-top, 0.5rem)) + 4.35rem) !important;
+  left: 0.5rem !important;
+  right: auto !important;
+  transform: none !important;
+  max-width: 46vw !important;
+  flex-wrap: wrap !important;
+  padding: 0.3rem 0.5rem !important;
+  border-radius: 0.5rem !important;
+  font-size: 0.68rem !important;
+  gap: 0.3rem !important;
+  background: rgba(9, 11, 16, 0.82) !important;
+}
+body.race-active #mp-ingame-hud {
+  top: 5.5rem !important;
+}
+body.mobile-ui.race-active #mp-ingame-hud {
+  top: 8.6rem !important;
+  left: 0.5rem !important;
+}
+body.mobile-ui.race-active #score-card,
+body.mobile-ui.timeattack-active #score-card,
+body.mobile-ui.race-active #course-navi-card,
+body.mobile-ui.timeattack-active #course-navi-card,
+body.mobile-ui.race-active #t-clutch,
+body.mobile-ui.race-active #t-ebrake,
+body.mobile-ui.timeattack-active #t-clutch,
+body.mobile-ui.timeattack-active #t-ebrake,
+body.mobile-ui.race-active #btn-mobile-steer-mode,
+body.mobile-ui.timeattack-active #btn-mobile-steer-mode {
+  display: none !important;
+}
+body.mobile-ui.race-active #tacho-cluster,
+body.mobile-ui.timeattack-active #tacho-cluster {
+  top: max(0.25rem, env(safe-area-inset-top, 0.25rem)) !important;
+  right: 0.35rem !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: scale(0.50) !important;
+  transform-origin: top right !important;
+}
+body.mobile-portrait.race-active #tacho-cluster,
+body.mobile-portrait.timeattack-active #tacho-cluster {
+  transform: scale(0.46) !important;
+}
+body.mobile-ui.race-active #hud-top-right,
+body.mobile-ui.timeattack-active #hud-top-right {
+  top: 7.4rem !important;
+  right: 0.5rem !important;
+  max-width: 44vw !important;
+}
+.menu-scrim {
+  background: linear-gradient(90deg, rgba(8, 10, 14, 0.10) 0%, rgba(8, 10, 14, 0.35) 42%, rgba(8, 10, 14, 0.90) 64%, rgba(8, 10, 14, 0.97) 100%);
+}
+@media (max-width: 767px) {
+  .menu-scrim {
+    background: linear-gradient(180deg, rgba(8, 10, 14, 0.12) 0%, rgba(8, 10, 14, 0.88) 46%, rgba(8, 10, 14, 0.98) 100%);
+  }
+}
+.menu-row {
+  border-left: 2px solid transparent;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+.menu-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.menu-row.is-active {
+  border-left-color: #f97316;
+  background: rgba(249, 115, 22, 0.08);
+}
+/* Motorsport UI & HUD Animations */
+@keyframes panelReveal {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tabSlideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes studioSlideIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes menuRowIn {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes gearShiftPop {
+  0%   { transform: scale(1.36); color: #fb923c; }
+  100% { transform: scale(1); }
+}
+@keyframes hudSlideLeft {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes bannerDrop {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes wrongWayAlert {
+  0%, 100% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.45); }
+  50%      { box-shadow: 0 0 32px rgba(244, 63, 94, 0.9); }
+}
+#pause-menu-modal:not(.hidden) > div,
+#menu-submodal:not(.hidden) > div,
+#verify-modal:not(.hidden) > div {
+  animation: panelReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#settings-panel:not(.hidden) {
+  animation: panelReveal 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#settings-panel .scat-pane:not(.hidden) {
+  animation: tabSlideIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#car-setting-studio:not(.hidden) {
+  animation: studioSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Tablet Enlarged UI + Faint Non-Interactive Wheel w/ Overlaid Steer Buttons */
+body.tablet-ui #touch-controls-layer {
+  bottom: 1rem !important;
+  left: 1rem !important;
+  right: 1rem !important;
+}
+body.tablet-ui #steer-wheel-stage {
+  width: clamp(13.5rem, 25vw, 18.5rem) !important;
+  height: clamp(13.5rem, 25vw, 18.5rem) !important;
+}
+body.tablet-ui #steer-wheel-wrap {
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0.24 !important;
+  pointer-events: none !important;
+  cursor: default !important;
+}
+body.tablet-ui #mobile-steer-buttons {
+  display: flex !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 10 !important;
+  gap: 0.6rem !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+}
+body.tablet-ui #t-steer-left,
+body.tablet-ui #t-steer-right {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: 100% !important;
+  font-size: clamp(2.4rem, 4.5vw, 3.4rem) !important;
+  background: rgba(10, 14, 22, 0.26) !important;
+  border: 2px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: 1rem !important;
+  backdrop-filter: blur(2px) !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
+}
+body.tablet-ui #t-steer-left:active, body.tablet-ui #t-steer-left.active,
+body.tablet-ui #t-steer-right:active, body.tablet-ui #t-steer-right.active {
+  background: rgba(249, 115, 22, 0.44) !important;
+  border-color: rgba(251, 146, 60, 0.95) !important;
+}
+body.tablet-ui #ctrl-pedal-group {
+  gap: 0.55rem !important;
+}
+body.tablet-ui #ctrl-pedal-aux,
+body.tablet-ui #ctrl-pedal-main {
+  gap: 0.5rem !important;
+}
+body.tablet-ui #t-gas {
+  width: clamp(6.6rem, 11.5vw, 8.8rem) !important;
+  height: clamp(10.8rem, 23vh, 14.8rem) !important;
+  font-size: 1.15rem !important;
+  border-radius: 1rem !important;
+}
+body.tablet-ui #t-brake {
+  width: clamp(6.2rem, 10.5vw, 8.2rem) !important;
+  height: clamp(9.2rem, 20vh, 12.8rem) !important;
+  font-size: 1.05rem !important;
+  border-radius: 1rem !important;
+}
+body.tablet-ui #ctrl-pedal-top-ebrake {
+  gap: 0.5rem !important;
+  width: 100% !important;
+}
+body.tablet-ui #t-ebrake {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(3.6rem, 7.6vh, 4.9rem) !important;
+  font-size: 0.95rem !important;
+  border-radius: 0.85rem !important;
+}
+body.tablet-ui #t-clutch {
+  width: clamp(4.4rem, 7.4vw, 5.6rem) !important;
+  height: clamp(7.4rem, 16vh, 10.4rem) !important;
+  font-size: 0.85rem !important;
+  border-radius: 0.9rem !important;
+}
+body.tablet-ui #ctrl-pedal-right-col {
+  gap: 0.5rem !important;
+}
+body.tablet-ui #ctrl-pedal-shifts {
+  gap: 0.5rem !important;
+  width: 100% !important;
+}
+body.tablet-ui #t-shift-up,
+body.tablet-ui #t-shift-down {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  height: clamp(3.8rem, 8.2vh, 5.2rem) !important;
+  font-size: 1.05rem !important;
+  border-radius: 0.85rem !important;
+}
+body.mobile-ui #ctrl-pedal-right-col {
+  width: 100% !important;
+  gap: 0.3rem !important;
+}
+body.tablet-ui #tacho-cluster {
+  top: 0.45rem !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) scale(1.06) !important;
+  transform-origin: top center !important;
+}
+body.tablet-ui .hud-btn {
+  padding: 0.45rem 0.78rem !important;
+  font-size: 0.8rem !important;
+}
+@keyframes menuAsideIn {
+  from { opacity: 0; transform: translateX(34px) scale(0.985); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes pdStepSlideIn {
+  from { opacity: 0; transform: translateX(26px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes modalPopIn {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+#main-menu-overlay {
+  transition: opacity 0.24s ease;
+}
+#main-menu-aside {
+  transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#main-menu-overlay:not(.hidden):not(.menu-leaving) #main-menu-aside {
+  animation: menuAsideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#main-menu-overlay.menu-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+#main-menu-overlay.menu-leaving #main-menu-aside {
+  opacity: 0;
+  transform: translateX(-28px) scale(0.975);
+}
+#pre-drive-overlay {
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#pre-drive-overlay.pd-entering {
+  opacity: 0;
+  transform: translateX(40px) scale(0.985);
+}
+.pd-step-anim {
+  animation: pdStepSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#car-setting-studio:not(.hidden) {
+  animation: menuAsideIn 0.30s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#menu-submodal:not(.hidden) > div {
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#main-menu-overlay:not(.hidden) .sketch-mode-btn {
+  animation: menuRowIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(1) { animation-delay: 0.03s; }
+#main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(2) { animation-delay: 0.07s; }
+#main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(3) { animation-delay: 0.11s; }
+#main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(4) { animation-delay: 0.15s; }
+#main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(5) { animation-delay: 0.19s; }
+.sketch-mode-btn {
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease, border-color 0.14s ease;
+}
+.sketch-mode-btn:hover { transform: translateX(4px); }
+.sketch-mode-btn:active { transform: scale(0.985); }
+#hud-gear { display: inline-block; transform-origin: center; }
+#hud-gear.gear-pop { animation: gearShiftPop 0.17s cubic-bezier(0.16, 1, 0.3, 1); }
+#drift-badge:not(.hidden) { animation: hudSlideLeft 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
+#race-start-overlay:not(.hidden) { animation: bannerDrop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+#hud-wrong-way:not(.hidden) { animation: bannerDrop 0.16s ease-out both, wrongWayAlert 0.7s ease-in-out infinite; }
+#gt7-rev-svg.shift-flash { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85)); }
+/* GT7 (Surface Elevation) x Forza (Kinetic Motion) x F1 (Precision) - Zero Left-Stripe Slop */
+@keyframes umouCardReveal {
+  from { opacity: 0; transform: translate3d(14px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes umouPanelSlide {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.988); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+.umou-card {
+  position: relative;
+  overflow: hidden;
+  background: #151a23;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-top-color: rgba(255, 255, 255, 0.22);
+  border-radius: 2px;
+  transition: background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, transform 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+.umou-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 35%, rgba(255, 255, 255, 0.055) 50%, transparent 65%);
+  transform: translate3d(-115%, 0, 0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.umou-card:hover {
+  background: #1e2634;
+  border-color: rgba(249, 115, 22, 0.55);
+  border-top-color: rgba(251, 146, 60, 0.75);
+  transform: translate3d(3px, 0, 0);
+}
+.umou-card:hover::after {
+  transform: translate3d(115%, 0, 0);
+}
+.umou-card:active {
+  transform: scale(0.985);
+}
+.umou-card .umou-arrow {
+  display: inline-block;
+  transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+.umou-card:hover .umou-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+#menu-primary-view .umou-card,
+#pre-drive-stage .umou-card {
+  animation: umouCardReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#menu-primary-view .umou-card:nth-child(1), #pre-drive-stage .umou-card:nth-child(1) { animation-delay: 0ms; }
+#menu-primary-view .umou-card:nth-child(2), #pre-drive-stage .umou-card:nth-child(2) { animation-delay: 32ms; }
+#menu-primary-view .umou-card:nth-child(3), #pre-drive-stage .umou-card:nth-child(3) { animation-delay: 64ms; }
+#menu-primary-view .umou-card:nth-child(4), #pre-drive-stage .umou-card:nth-child(4) { animation-delay: 96ms; }
+#menu-primary-view .umou-card:nth-child(5), #pre-drive-stage .umou-card:nth-child(5) { animation-delay: 128ms; }
+#menu-primary-view .umou-card:nth-child(6), #pre-drive-stage .umou-card:nth-child(6) { animation-delay: 160ms; }
+#menu-primary-view .umou-card:nth-child(7), #pre-drive-stage .umou-card:nth-child(7) { animation-delay: 192ms; }
+#main-menu-aside:not(.hidden) {
+  animation: umouPanelSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .umou-card, .umou-card::after, .umou-card .umou-arrow, #main-menu-aside {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.glass {
+  background: rgba(11, 14, 20, 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+}

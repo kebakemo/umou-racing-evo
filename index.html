@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UMOU Racing EVO</title>
+  <link rel="stylesheet" href="assets/ui.css">
+  <link rel="stylesheet" href="ui/theme.css">
+  <link rel="stylesheet" href="ui/front.css">
+  <meta name="theme-color" content="#090c11">
+  <link rel="preload" href="assets/apex.webp" as="image">
+  <link rel="icon" href="assets/mark.svg">
+</head>
+<body class="text-slate-100">
+  <div id="loading-screen" class="fixed inset-0 z-[100] bg-[#08090b] flex flex-col items-center justify-center p-6 transition-opacity duration-700 ease-out">
+    <div class="w-full max-w-md flex flex-col items-start gap-2.5">
+      <div class="w-full flex items-baseline justify-between gap-2">
+        <div id="loading-title" class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white uppercase">UMOU Racing <span class="text-orange-400">EVO</span></div>
+        <span id="loading-step" class="mono text-[10px] tracking-[0.18em] text-orange-400/90 font-bold">STEP 00/10</span>
+      </div>
+      <div class="w-full h-[4px] bg-white/10 overflow-hidden rounded-full">
+        <div id="loading-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-[width] duration-150 ease-out" style="width: 0%;"></div>
+      </div>
+      <div class="w-full flex items-center justify-between text-[11px] mono text-zinc-300">
+        <span id="loading-status">初期化シーケンスを開始しています...</span>
+        <span id="loading-pct" class="font-bold text-white tabular-nums">0%</span>
+      </div>
+      <div id="loading-detail" class="w-full text-[10px] mono text-zinc-500 truncate">モジュール読み込み待機中...</div>
+      <div id="loading-log" class="w-full mt-1 pt-2 border-t border-white/10 flex flex-col gap-0.5 text-[10px] mono text-zinc-500 min-h-[58px]"></div>
+    </div>
+  </div>
+  <!-- GT7-Style Rolling Start Cinema Bars -->
+  <div id="race-cinema-top" class="hidden pointer-events-none fixed top-0 inset-x-0 h-12 sm:h-16 z-30 bg-black/95 border-b border-white/10 flex items-center justify-between px-4 sm:px-10">
+    <div class="flex items-center gap-3">
+      <span class="w-1.5 h-5 bg-orange-500 inline-block"></span>
+      <div>
+        <div class="mono text-[10px] sm:text-xs font-black tracking-[0.22em] text-white">NYÜRÜNYÜRÜRING NORTH LOOP</div>
+        <div class="mono text-[9px] text-zinc-400 tracking-[0.16em]">20.75 KM  •  ROLLING START FORMATION</div>
+      </div>
+    </div>
+    <span id="race-cinema-grid" class="mono text-[10px] sm:text-xs font-bold tracking-[0.18em] text-orange-400">GRID POS 4 / 4</span>
+  </div>
+  <div id="race-cinema-bottom" class="hidden pointer-events-none fixed bottom-0 inset-x-0 h-12 sm:h-16 z-30 bg-black/95 border-t border-white/10 flex items-center justify-between px-4 sm:px-10">
+    <div class="flex items-center gap-2.5">
+      <span class="px-2 py-0.5 bg-orange-500/20 border border-orange-400/50 text-orange-300 mono text-[9px] sm:text-[10px] font-black tracking-[0.2em]">AUTOPILOT</span>
+      <span id="race-cinema-sector" class="mono text-[10px] sm:text-xs font-bold text-zinc-300 tracking-[0.12em]">ZOO-PARK S → T13</span>
+    </div>
+    <span id="race-cinema-pos" class="mono text-[10px] sm:text-xs font-bold text-zinc-200 tracking-[0.15em]">--- KM/H</span>
+  </div>
+  <!-- Pre-Start Grid Countdown Lights Overlay (Compact Top Strip, Unobstructed View) -->
+  <div id="race-start-overlay" class="hidden pointer-events-none fixed inset-x-0 top-2 sm:top-3 z-40 flex flex-row items-center justify-center gap-2">
+    <div id="race-start-banner" class="rounded-[2px] px-2.5 py-0.5 text-[10px] sm:text-xs mono font-bold tracking-[0.16em] text-white border border-white/20 bg-[#0b0d10]/65 uppercase">NYÜRÜNYÜRÜRING GRID START</div>
+    <div id="race-lights-box" class="hidden rounded-[2px] px-2.5 py-1 flex items-center gap-1.5 border border-white/20 bg-[#0b0d10]/70 shadow-lg">
+      <div id="race-light-0" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-1" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-3" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-4" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+    </div>
+  </div>
+
+  <!-- Grand Race Finish Celebration Overlay -->
+  <div id="race-finish-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-auto bg-black/55">
+    <canvas id="race-finish-confetti" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+    <div class="relative z-10 w-full max-w-lg rounded-[2px] border border-amber-400/50 bg-[#0b0d12]/95 shadow-2xl overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-300"></div>
+      <div class="p-6 sm:p-8 flex flex-col items-center text-center gap-4">
+        <div class="mono text-[11px] font-bold tracking-[0.35em] text-amber-300 uppercase">CHECKERED FLAG // NYÜRÜNYÜRÜRING</div>
+        <div id="race-finish-rank" class="text-4xl sm:text-5xl font-black tracking-wider text-white">1ST PLACE</div>
+        <div id="race-finish-sub" class="text-xs sm:text-sm text-zinc-300 font-bold">NYÜRÜNYÜRÜRING NORTH LOOP • 1 LAP</div>
+        <div class="w-full grid grid-cols-2 gap-3 my-1">
+          <div class="bg-[#121620] border border-white/10 rounded-[2px] p-3">
+            <div class="mono text-[10px] text-zinc-400">TOTAL TIME</div>
+            <div id="race-finish-total" class="mono text-lg font-black text-white mt-0.5">--:--.---</div>
+          </div>
+          <div class="bg-[#121620] border border-white/10 rounded-[2px] p-3">
+            <div class="mono text-[10px] text-zinc-400">BEST LAP</div>
+            <div id="race-finish-best" class="mono text-lg font-black text-emerald-300 mt-0.5">--:--.---</div>
+          </div>
+        </div>
+        <div class="w-full grid grid-cols-2 gap-3 pt-1">
+          <button id="btn-finish-retry" class="hud-btn-accent py-3 text-xs font-black tracking-wider">RETRY RACE</button>
+          <button id="btn-finish-menu" class="hud-btn py-3 text-xs font-black tracking-wider text-white">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GT7-Style Proximity Radar (auto-shows when rival car is within 28m) -->
+  <div id="proximity-radar-wrap" class="hidden pointer-events-none fixed bottom-24 left-1/2 -translate-x-1/2 z-25 flex flex-col items-center gap-1">
+    <canvas id="proximity-radar-canvas" width="112" height="112" class="rounded-full bg-[#080b10]/70 border border-white/20 shadow-lg"></canvas>
+  </div>
+  <!-- Live Best-Lap Delta Badge -->
+  <div id="lap-delta-badge" class="hidden pointer-events-none fixed top-28 sm:top-32 inset-x-0 mx-auto w-fit z-25 glass rounded-[2px] px-3 py-0.5 mono text-xs font-black tracking-wider border border-white/15">+0.00s</div>
+
+  <!-- Race Position / Spectator Watch HUD Banner -->
+  <div id="nring-mode-hud" class="hidden fixed top-14 left-3 w-fit z-30 glass rounded-md px-2.5 py-1 flex items-center gap-2 text-[11px] mono border border-white/15 pointer-events-auto whitespace-nowrap">
+    <span id="nring-mode-badge" class="font-bold tracking-wider text-orange-400">RACE</span>
+    <span id="nring-mode-info" class="text-white font-bold">POS 4 / 4</span>
+    <button id="btn-watch-next" class="hidden hud-btn px-1.5 py-0.5 text-[9px] font-bold text-sky-300 border-sky-400/40">NEXT (N)</button>
+  </div>
+
+  <div id="canvas-wrap" class="relative w-full h-full">
+    <canvas id="game-canvas"></canvas>
+    <div id="real-cam-grade" class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300" style="mix-blend-mode: soft-light; background: linear-gradient(180deg, rgba(140,180,230,0.16) 0%, rgba(255,212,165,0.14) 55%, rgba(20,30,46,0.22) 100%);"></div>
+    <div id="real-cam-vignette" class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300" style="background: radial-gradient(ellipse at center, rgba(0,0,0,0) 56%, rgba(5,8,14,0.42) 100%), linear-gradient(180deg, rgba(14,24,40,0.08) 0%, rgba(0,0,0,0) 26%, rgba(28,18,10,0.06) 100%);"></div>
+
+    <!-- Top-Left: Minimal Pause Button + Persistent Drone PiP -->
+    <div id="hud-top-left" class="hud-tl absolute top-3 left-3 z-20 flex flex-col items-start gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btn-pause-toggle" class="glass hud-btn px-4 py-2.5 text-sm font-black mono tracking-wider text-white border-white/30 flex items-center gap-2 shadow-lg">
+          <span class="text-base leading-none">⏸</span><span>PAUSE</span><span class="hidden sm:inline text-[10px] text-slate-400">(ESC)</span>
+        </button>
+        <button id="btn-top-cam" class="glass hud-btn px-3 py-2 text-xs font-bold mono text-sky-300 border-sky-400/40 flex items-center gap-1 shadow-lg" title="視点切替 (C)">
+          <span>📷</span><span id="btn-top-cam-label">CHASE</span>
+        </button>
+      </div>
+      <div id="hud-fsd-viz" class="hidden pointer-events-none glass rounded-[3px] border border-sky-400/40 bg-slate-950/85 p-1.5 shadow-xl w-[156px]">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+            <span id="fsd-viz-badge" class="mono text-[9px] font-black text-sky-300 tracking-wider">FSD CRUISE</span>
+          </div>
+          <span id="fsd-viz-cap" class="mono text-[9px] font-bold text-slate-300">100</span>
+        </div>
+        <canvas id="fsd-viz-canvas" width="144" height="106" class="block w-full h-[106px] rounded-[2px] bg-[#070b12] border border-white/10"></canvas>
+      </div>
+    </div>
+
+    <!-- Motorsport Pause Menu -->
+    <div id="pause-menu-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-6">
+      <div class="w-full max-w-lg rounded-[2px] border border-white/18 border-t-white/25 bg-[#090b10]/95 shadow-2xl p-5 flex flex-col gap-4 max-h-[92vh] overflow-y-auto" style="animation: umouPanelSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;">
+        <div class="flex items-center justify-between border-b border-white/15 pb-3">
+          <h2 class="text-2xl font-black italic text-white tracking-wide uppercase">PAUSED</h2>
+          <button id="btn-pause-resume" class="px-5 py-2 rounded-[2px] bg-orange-500 hover:bg-orange-400 text-black text-xs font-black tracking-wider uppercase transition active:scale-[0.98]">再開 (ESC)</button>
+        </div>
+
+        <!-- Primary Actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="btn-settings-toggle" class="umou-card p-3 text-left flex flex-col gap-0.5 group">
+            <span class="text-sm font-black text-slate-100 group-hover:text-orange-400">セッティング</span>
+            <span class="text-[11px] text-slate-400">ギア比・足回り・操作</span>
+          </button>
+          <button id="btn-reset" class="umou-card p-3 text-left flex flex-col gap-0.5 group">
+            <span class="text-sm font-black text-slate-100 group-hover:text-orange-400">リスタート</span>
+            <span class="text-[11px] text-slate-400">開始位置に戻す (R)</span>
+          </button>
+          <button id="btn-open-menu" class="umou-card p-3 text-left flex flex-col gap-0.5 group">
+            <span class="text-sm font-black text-slate-100 group-hover:text-orange-400">メインメニュー</span>
+            <span class="text-[11px] text-slate-400">モード・ガレージへ</span>
+          </button>
+        </div>
+
+        <!-- Quick Environment & Control Row -->
+        <div class="border-t border-white/10 pt-3 flex flex-col gap-2">
+          <div class="text-[11px] text-slate-300 font-bold">表示・操作切替</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <button id="btn-cam" class="hud-btn py-2 px-2 text-xs font-bold">CAM: CHASE</button>
+            <button id="btn-pause-fullscreen" class="hud-btn py-2 px-2 text-xs font-bold">全画面</button>
+            <button id="btn-time-of-day" class="hud-btn py-2 px-2 text-xs font-bold mono">DAY</button>
+            <button id="btn-cam-filter" class="hud-btn py-2 px-2 text-xs font-bold mono">GT REAL</button>
+            <button id="btn-mute" class="hud-btn py-2 px-2 text-xs font-bold mono">SND</button>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-input-touch" class="hud-btn py-2 text-xs font-bold">タッチ操作</button>
+            <button id="btn-input-keyboard" class="hud-btn py-2 text-xs font-bold">キーボード操作</button>
+          </div>
+        </div>
+
+        <!-- Expressway Autopilot Cruise Mode (shown ONLY on UMOU Expressway) -->
+        <div id="pause-shuto-autopilot-box" class="hidden border-t border-white/10 pt-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] text-emerald-300 font-bold tracking-wide">🤖 自動運転巡航モード（高速道路専用）</div>
+            <span id="pause-shuto-auto-status" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">OFF</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-shuto-auto-off" class="hud-btn py-2 px-2 text-xs font-bold">手動 (OFF)</button>
+            <button id="btn-shuto-auto-safe" class="hud-btn py-2 px-2 text-xs font-bold text-sky-300">安全運転</button>
+            <button id="btn-shuto-auto-overtake" class="hud-btn py-2 px-2 text-xs font-bold text-orange-300">爆速追い越し</button>
+          </div>
+        </div>
+
+        <!-- Course Quick Warp -->
+        <div class="border-t border-white/10 pt-3 flex flex-col gap-2">
+          <div class="text-[11px] text-slate-300 font-bold">コース移動</div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+            <button id="btn-warp-docks" class="hud-btn py-1.5 text-[11px] mono font-bold">DOCKS</button>
+            <button id="btn-warp-drag" class="hud-btn py-1.5 text-[11px] mono font-bold">DRAG</button>
+            <button id="btn-warp-circuit" class="hud-btn py-1.5 text-[11px] mono font-bold">CIRCUIT</button>
+            <button id="btn-warp-touge" class="hud-btn py-1.5 text-[11px] mono font-bold">TOUGE</button>
+            <button id="btn-warp-nring" class="hud-btn py-1.5 text-[11px] mono font-bold text-orange-400">ニュルニュル</button>
+            <button id="btn-warp-shuto" class="hud-btn py-1.5 text-[11px] mono font-bold col-span-2 text-slate-100">羽毛高速 (20.2km)</button>
+            <button id="btn-open-builder" class="hud-btn py-1.5 text-[11px] mono font-bold">CUSTOM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-Screen Categorized Settings & Gear Graph Studio -->
+    <div id="settings-panel" class="hidden fixed inset-2 sm:inset-5 z-[60] rounded-[2px] border border-white/20 bg-[#0b0d10] shadow-2xl flex flex-col overflow-hidden pointer-events-auto">
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/15 bg-[#101318] shrink-0">
+        <h2 class="text-lg sm:text-xl font-bold text-white tracking-wide">セッティング・詳細設定</h2>
+        <button id="btn-settings-close" class="hud-btn px-4 py-1.5 text-xs font-bold text-white">✕ 閉じる</button>
+      </div>
+
+      <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        <!-- Category Sidebar -->
+        <nav id="settings-cat-nav" class="flex md:flex-col gap-1 p-2.5 border-b md:border-b-0 md:border-r border-white/10 bg-[#0e1014] overflow-x-auto md:w-52 shrink-0">
+          <button data-scat="gear" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-orange-500/50 bg-[#1e2634] text-white whitespace-nowrap">ギア比・駆動系</button>
+          <button data-scat="stance" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">足回り・スタンス</button>
+          <button data-scat="assist" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">タイヤ・アシスト</button>
+          <button data-scat="controls" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">操作・レイアウト</button>
+          <button data-scat="system" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">表示・検証</button>
+        </nav>
+
+        <!-- Category Content Area -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+          <!-- CAT 1: GEARBOX & DRIVETRAIN + LIVE GEAR RATIO GRAPH -->
+          <div id="scat-gear" class="scat-pane flex flex-col gap-4 max-w-4xl">
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="mono text-[10px] text-orange-400 font-bold">TRANSMISSION GRAPH</div>
+                  <div class="text-sm font-black text-white">ギア比・各ギア最高速度グラフ</div>
+                </div>
+                <div id="gear-top-speed-badge" class="px-3 py-1 rounded-[2px] bg-orange-500/20 border border-orange-400/40 mono text-xs font-black text-orange-300">最高速: --- km/h</div>
+              </div>
+              <canvas id="gear-graph-canvas" width="640" height="220" class="w-full h-44 sm:h-52 rounded-[2px] bg-slate-950 border border-white/10"></canvas>
+              <div id="gear-speed-list" class="grid grid-cols-5 gap-2 text-center mono text-[11px]"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <label class="flex flex-col gap-1.5">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">ギア比プリセット (1〜10)</span><span id="val-gear-preset" class="mono text-amber-300 font-bold">5 (標準 4.10)</span></div>
+                  <input id="range-gear-preset" type="range" min="1" max="10" step="1" value="5" class="w-full accent-amber-400 cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">LSDロック率</span><span id="val-lsd" class="mono text-sky-400 font-bold">80%</span></div>
+                  <input id="range-lsd" type="range" min="0" max="100" step="5" value="80" class="w-full accent-sky-400 cursor-pointer" />
+                </label>
+              </div>
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex flex-col gap-1 text-xs">
+                    <span class="text-slate-400 mono text-[10px]">車種</span>
+                    <select id="select-car" class="bg-slate-950 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
+                      <option value="cc0">Sports</option>
+                      <option value="jdm">JDM</option>
+                      <option value="r33" selected>BNL R33</option>
+                      <option value="hatch">スポーツハッチ (2.0L FF)</option>
+                      <option value="coupe">ライトウェイトクーペ (2.0L FR)</option>
+                      <option value="crown">クラウン風セダン (2.5L FR)</option>
+                      <option value="mitsu_i">三菱 i (660cc ターボ MR)</option>
+                      <option value="mitsu_i_cup">三菱 i-CUP (150PS MR)</option>
+                      <option value="wagonr_custom">超カスタム ワゴンR 旧型 (165PS)</option>
+                      <option value="kei">軽トラ</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1 text-xs">
+                    <span class="text-slate-400 mono text-[10px]">駆動方式</span>
+                    <select id="select-drive" class="bg-slate-950 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
+                      <option value="rwd">FR</option>
+                      <option value="awd" selected>4WD</option>
+                      <option value="fwd">FF</option>
+                    </select>
+                  </label>
+                </div>
+                <button id="btn-mt" class="w-full py-2.5 rounded-[2px] bg-orange-500/25 border border-orange-400/50 text-orange-300 text-xs font-black">ミッション: MT</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAT 2: STANCE & SUSPENSION -->
+          <div id="scat-stance" class="scat-pane hidden flex-col gap-4 max-w-4xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <div class="mono text-[10px] text-orange-400 font-bold">STANCE &amp; ALIGNMENT</div>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">車高 (Ride Height)</span><span id="fs-val-rh" class="mono text-orange-300 font-bold">0 mm</span></div>
+                  <input id="fs-rng-rh" type="range" min="-45" max="25" step="1" value="0" class="w-full accent-orange-500 cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">ホイール出面 (Spacer)</span><span id="fs-val-wo" class="mono text-sky-300 font-bold">0 mm</span></div>
+                  <input id="fs-rng-wo" type="range" min="-10" max="35" step="1" value="0" class="w-full accent-sky-400 cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">フロントキャンバー</span><span id="fs-val-fc" class="mono text-amber-300 font-bold">-2.2°</span></div>
+                  <input id="fs-rng-fc" type="range" min="-8.0" max="0.0" step="0.2" value="-2.2" class="w-full accent-amber-400 cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">リアキャンバー</span><span id="fs-val-rc" class="mono text-amber-300 font-bold">-1.6°</span></div>
+                  <input id="fs-rng-rc" type="range" min="-8.0" max="0.0" step="0.2" value="-1.6" class="w-full accent-amber-400 cursor-pointer" />
+                </label>
+              </div>
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3 justify-between">
+                <div class="flex flex-col gap-3">
+                  <div class="mono text-[10px] text-sky-400 font-bold">SPRING &amp; BRAKE</div>
+                  <label class="flex flex-col gap-1">
+                    <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">前後ブレーキバランス</span><span id="fs-val-bb" class="mono text-rose-300 font-bold">62% F</span></div>
+                    <input id="fs-rng-bb" type="range" min="45" max="80" step="1" value="62" class="w-full accent-rose-400 cursor-pointer" />
+                  </label>
+                </div>
+                <button id="btn-tuning-toggle" class="w-full py-3 rounded-[2px] bg-orange-500 hover:bg-orange-400 text-black text-xs font-black tracking-wide">詳細サスペンション・ECUパラメータを開く</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAT 3: TIRES & DRIVING ASSISTS -->
+          <div id="scat-assist" class="scat-pane hidden flex-col gap-4 max-w-4xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <label class="flex flex-col gap-1 text-xs">
+                  <span class="text-slate-400 mono text-[10px]">タイヤコンパウンド</span>
+                  <select id="select-tire" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                    <option value="drift" selected>Drift</option>
+                    <option value="street">Street</option>
+                    <option value="semislick">Semi-Slick</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">ステアアシスト</span><span id="val-assist" class="mono text-orange-400 font-bold">50%</span></div>
+                  <input id="range-assist" type="range" min="0" max="100" step="5" value="50" class="w-full accent-orange-500 cursor-pointer" />
+                </label>
+              </div>
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 grid grid-cols-2 gap-2 content-start">
+                <button id="btn-abs" class="py-2.5 px-2 rounded-[2px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">ABS: ON</button>
+                <button id="btn-tcs" class="py-2.5 px-2 rounded-[2px] bg-[#161a22] border border-white/15 text-slate-400 text-xs font-bold">TCS: OFF</button>
+                <button id="btn-spdsteer" class="py-2.5 px-2 rounded-[2px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">感応: ON</button>
+                <button id="btn-ebrake-clutch" class="py-2.5 px-2 rounded-[2px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">サイド時クラッチ自動断: ON</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAT 4: CONTROLS & UI LAYOUT -->
+          <div id="scat-controls" class="scat-pane hidden flex-col gap-4 max-w-4xl">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <div class="text-xs text-slate-100 font-bold border-b border-white/10 pb-1.5">タッチ操作・画面レイアウト</div>
+                <label class="flex flex-col gap-1 text-xs">
+                  <span class="text-slate-300 font-bold">操作UI配置</span>
+                  <select id="select-ctrl-layout" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                    <option value="left-steer" selected>左ステア</option>
+                    <option value="right-steer">右ステア</option>
+                    <option value="center-steer">中央ステア</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1 text-xs">
+                  <span class="text-slate-300 font-bold">タッチUI表示</span>
+                  <select id="select-touch-ui" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                    <option value="on">UI: 常時ON</option>
+                    <option value="mobile">UI: スマホ専用</option>
+                    <option value="touch" selected>UI: タッチ</option>
+                    <option value="off">UI: OFF</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1 text-xs">
+                  <span class="text-zinc-300 font-bold">スマホステア方式</span>
+                  <select id="select-mobile-steer-style" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                    <option value="buttons" selected>◀ ▶ ボタン</option>
+                    <option value="joystick">ジョイスティック</option>
+                    <option value="wheel">バーチャルハンドル</option>
+                  </select>
+                </label>
+                <button id="btn-mobile-ui" class="hud-btn py-2 px-3 text-xs font-bold mono">MOBILE UI切替</button>
+              </div>
+
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slate-200">ゲームパッド / Bluetooth</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <button id="btn-pad-rstick" class="px-2 py-1 rounded bg-slate-800 border border-white/15 text-slate-300 text-[11px] font-bold">右スティック: OFF</button>
+                    <button id="btn-pad-digsmooth" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">デジタル補正: ON</button>
+                    <button id="btn-pad-rumble" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">振動: ON</button>
+                  </div>
+                </div>
+                <div id="pad-status-info" class="px-2.5 py-1.5 rounded bg-slate-950/80 border border-white/10 text-[11px] mono text-slate-400">
+                  未接続 — Bluetooth/USBでコントローラーを接続し、いずれかのボタンを押してください
+                </div>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-300">デッドゾーン</span><span id="val-pad-dz" class="mono text-sky-300 font-bold">8%</span></div>
+                  <input id="range-pad-dz" type="range" min="0" max="25" step="1" value="8" class="w-full accent-sky-400 cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-300">ステア感度カーブ</span><span id="val-pad-curve" class="mono text-sky-300 font-bold">1.5</span></div>
+                  <input id="range-pad-curve" type="range" min="1.0" max="2.5" step="0.1" value="1.5" class="w-full accent-sky-400 cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1">
+                  <div class="flex justify-between text-xs"><span class="text-slate-300">ステア最大角</span><span id="val-pad-maxsteer" class="mono text-sky-300 font-bold">100%</span></div>
+                  <input id="range-pad-maxsteer" type="range" min="20" max="100" step="5" value="100" class="w-full accent-sky-400 cursor-pointer" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- CAT 5: DISPLAY & VERIFY -->
+          <div id="scat-system" class="scat-pane hidden flex-col gap-4 max-w-4xl">
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="mono text-[10px] text-emerald-400 font-bold">POWER &amp; RENDERING</div>
+                  <div class="text-sm font-bold text-white">省電力・描画モード</div>
+                </div>
+                <span id="power-mode-badge" class="mono text-[10px] px-2 py-0.5 rounded-[2px] border border-white/15 bg-white/5 text-zinc-300 font-bold">通常</span>
+              </div>
+              <select id="select-power-mode" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                <option value="normal" selected>通常モード（標準画質 / フルFPS）</option>
+                <option value="eco">節電モード（30fps上限 / 影OFF / 解像度80%）</option>
+                <option value="ultra">超絶スーパー節電モード（20fps / 待機10fps / 超低解像度 / エフェクト最小）</option>
+              </select>
+              <div id="power-mode-desc" class="text-[11px] text-zinc-400">標準の描画品質とフレームレートで動作します。</div>
+            </div>
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="text-xs text-slate-100 font-bold border-b border-white/10 pb-1.5">カメラ・レースAI</div>
+              <label class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">カメラ視野角 (FOV)</span><span id="val-cam-fov" class="mono text-sky-300 font-bold">68°</span></div>
+                <input id="range-cam-fov" type="range" min="50" max="95" step="1" value="68" class="w-full accent-sky-400 cursor-pointer" />
+              </label>
+              <label class="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+                <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">レース AIの強さ (リアルタイム反映)</span><span id="val-ai-pace" class="mono text-amber-300 font-bold">100%</span></div>
+                <input id="range-ai-pace" type="range" min="70" max="140" step="5" value="100" class="w-full accent-amber-400 cursor-pointer" />
+              </label>
+              <button id="btn-toggle-racing-line" class="hud-btn py-2 text-xs font-bold mono border-emerald-400/50 text-emerald-300 mt-1">ニュル レコードライン: ON</button>
+              <div class="pt-2 border-t border-white/10 flex flex-col gap-1.5">
+                <div class="text-[11px] text-slate-300 font-bold">画面酔い・視覚エフェクト調整</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button id="btn-toggle-fx-blur" class="hud-btn py-1.5 text-[11px] font-bold mono border-emerald-400/50 text-emerald-300">ブラー: ON</button>
+                  <button id="btn-toggle-fx-vignette" class="hud-btn py-1.5 text-[11px] font-bold mono border-emerald-400/50 text-emerald-300">ビネット: ON</button>
+                  <button id="btn-toggle-fx-grain" class="hud-btn py-1.5 text-[11px] font-bold mono border-emerald-400/50 text-emerald-300">グレイン: ON</button>
+                </div>
+              </div>
+            </div>
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="text-xs text-slate-100 font-bold border-b border-white/10 pb-1.5">表示・診断</div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="btn-telemetry" class="hud-btn py-2.5 text-xs font-bold mono">タイヤ物理HUD切替</button>
+                <button id="btn-verify" class="hud-btn py-2.5 text-xs font-bold mono">物理検証・計測モード</button>
+              </div>
+              <label class="flex flex-col gap-1 text-xs pt-1 border-t border-white/10">
+                <span class="text-slate-200 font-bold">言語 / Language</span>
+                <select id="select-ui-lang" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                  <option value="auto" selected>自動 (デバイス設定 / Auto)</option>
+                  <option value="ja">日本語</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <div id="model-status" class="text-[11px] text-emerald-400 mono">100% 内蔵プロシージャル3Dモデル稼働中</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right: Drift Score & Best -->
+    <div id="hud-top-right" class="hud-tr absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-log-rec" class="hud-btn pointer-events-auto px-2 py-0.5 rounded-sm bg-slate-950/90 border border-white/20 text-[10px] mono font-bold text-slate-200 flex items-center gap-1.5" data-no-i18n="1"><span id="log-rec-dot" class="w-2 h-2 rounded-full bg-rose-500"></span><span id="log-rec-label">REC</span></button>
+        <button id="btn-log-copy" class="hidden hud-btn pointer-events-auto px-2 py-0.5 rounded-sm bg-emerald-950/90 border border-emerald-400/50 text-[10px] mono font-bold text-emerald-300" data-no-i18n="1">COPY</button>
+        <div id="hud-pad-badge" class="hidden px-2 py-0.5 bg-slate-950/90 border border-sky-400/50 text-[10px] mono font-bold text-sky-300">PAD</div>
+        <div id="hud-mode-pill" class="hidden px-2 py-0.5 bg-slate-950/90 border border-orange-500/50 text-[10px] mono font-bold tracking-widest text-orange-400">TIME ATTACK</div>
+      </div>
+      <div id="score-card" class="glass rounded-sm px-3.5 py-2 text-right min-w-[144px]">
+        <div class="mono text-[9px] uppercase tracking-[0.18em] text-slate-400">DRIFT SCORE</div>
+        <div id="score-total" class="mono text-xl font-black text-white leading-tight">0</div>
+        <div class="mono text-[10px] text-slate-400 mt-0.5">BEST <span id="score-best" class="text-orange-400 font-bold">0</span></div>
+        <div id="wall-hit-msg" class="hidden mono text-[10px] font-black text-rose-500 mt-0.5">WALL HIT -0</div>
+      </div>
+      <!-- Car-Centered Heading-Up Course Navigation Radar -->
+      <div id="course-navi-card" class="glass rounded-sm p-2 text-right w-[156px]">
+        <div class="flex items-center justify-between gap-1 mb-1">
+          <span class="mono text-[9px] font-bold tracking-widest text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> NAVI
+          </span>
+          <span id="navi-next-turn" class="mono text-[10px] font-black text-amber-300">--</span>
+          <button id="btn-navi-zoom" class="hud-btn px-1 py-0 text-[8px] mono" title="ナビ縮尺切替">320m</button>
+        </div>
+        <canvas id="course-navi-canvas" width="140" height="140" class="w-[140px] h-[140px] rounded-sm bg-slate-950/85 border border-white/15 block mx-auto"></canvas>
+      </div>
+      <!-- Touge Mountain Pass Telemetry & Sketch-Matched Minimap Card -->
+      <div id="touge-panel" class="glass rounded-sm px-3 py-2 text-right hidden min-w-[176px]">
+        <div id="touge-title" class="mono text-[9px] uppercase tracking-[0.16em] text-orange-400 font-bold">TOUGE DOWNHILL 3.4km</div>
+        <div id="touge-sector" class="text-xs font-bold text-white truncate mt-0.5">スタート</div>
+        <div class="flex justify-end gap-2 text-[10px] mono text-slate-300 mt-0.5">
+          <span id="touge-time" class="text-white font-bold">0:00.00</span>
+          <span id="touge-best" class="text-amber-300 hidden">BEST --:--.--</span>
+          <span id="touge-alt" class="text-slate-400">135m</span>
+          <span id="touge-grade" class="text-slate-400">-0.0%</span>
+        </div>
+        <div id="touge-gutter" class="text-[9px] mono text-orange-400 font-bold hidden">GUTTER HOOK</div>
+        <canvas id="touge-minimap" style="display:none !important" width="136" height="100" class="mt-1 ml-auto bg-slate-950/70 border border-white/10"></canvas>
+      </div>
+      <!-- Custom Track Telemetry Card -->
+      <div id="custom-panel" class="glass rounded-sm px-3 py-2 text-right hidden min-w-[176px]">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-custom-edit-hud" class="hud-btn px-1.5 py-0.5 text-[8px] mono font-bold text-emerald-300 border-emerald-500/40">EDIT</button>
+          <span class="mono text-[9px] uppercase tracking-[0.16em] text-emerald-400 font-bold">CUSTOM TRACK</span>
+        </div>
+        <div id="custom-len-label" class="text-xs font-bold text-white truncate mt-0.5">0.00 km</div>
+        <div class="flex justify-end gap-2 text-[10px] mono text-slate-300 mt-0.5">
+          <span id="custom-time" class="text-amber-300 font-bold">0:00.00</span>
+          <span id="custom-best" class="text-emerald-300">BEST --:--.--</span>
+        </div>
+      </div>
+
+      <!-- Nyürünyürüring North Loop Lap / Sector / Minimap Card -->
+      <div id="nring-panel" class="glass rounded-sm px-3 py-2 text-right hidden min-w-[184px]">
+        <div class="mono text-[9px] uppercase tracking-[0.16em] text-orange-400 font-bold">NYÜRÜNYÜRÜRING 20.75km</div>
+        <div id="nring-sector" class="text-xs font-bold text-white truncate mt-0.5">T13 Start-Finish</div>
+        <div class="flex justify-end gap-2 text-[10px] mono text-slate-300 mt-0.5">
+          <span id="nring-km" class="text-slate-200">0.00km</span>
+          <span id="nring-alt" class="text-slate-400">616m</span>
+          <span id="nring-grade" class="text-slate-400">0.0%</span>
+        </div>
+        <div class="flex justify-end gap-2 text-[10px] mono mt-0.5">
+          <span id="nring-time" class="text-white font-bold">0:00.00</span>
+          <span id="nring-best" class="text-orange-400">BEST --:--.--</span>
+        </div>
+        <div id="nring-last" class="text-[9px] mono text-slate-400"></div>
+        <div id="nring-bowl" class="text-[9px] mono text-orange-400 font-bold hidden">KARUSSELL BANK</div>
+        <canvas id="nring-minimap" style="display:none !important" width="136" height="100" class="mt-1 ml-auto bg-slate-950/70 border border-white/10"></canvas>
+        <div class="text-[8px] text-slate-500 mt-0.5">Track data © OpenStreetMap contributors (ODbL)</div>
+      </div>
+
+      <!-- BAYLINE Shuto Expressway Live Minimap & Sector Card -->
+      <div id="bayline-panel" class="hidden pointer-events-auto rounded-lg bg-[#0d1118]/78 border border-white/15 px-3 py-2 text-right shadow-lg backdrop-blur-sm">
+        <div class="flex items-center justify-end gap-2">
+          <span id="bayline-panel-title" class="text-[9px] font-bold tracking-widest text-sky-400 uppercase">BAYLINE 湾岸線</span>
+          <span id="bayline-time" class="mono text-[10px] font-bold text-slate-100">0:00.00</span>
+          <span id="bayline-best" class="mono text-[9px] text-amber-300">BEST --:--.--</span>
+        </div>
+        <div id="bayline-sector" class="text-[11px] font-bold text-slate-100 mt-0.5">大黒PA</div>
+        <canvas id="bayline-minimap" style="display:none !important" width="164" height="110" class="mt-1 ml-auto bg-slate-950/75 border border-white/10 rounded"></canvas>
+      </div>
+      <!-- Dedicated Drift Circuit Lap, Sector & Minimap Card -->
+      <div id="circuit-panel" class="glass rounded-sm px-3 py-2 text-right hidden min-w-[170px]">
+        <div class="mono text-[9px] uppercase tracking-[0.16em] text-orange-400 font-bold">DRIFT CIRCUIT</div>
+        <div id="circuit-sector" class="text-xs font-bold text-white truncate mt-0.5">Main Straight</div>
+        <div class="flex justify-end gap-2 text-[10px] mono text-slate-300 mt-0.5">
+          <span id="circuit-lap-time" class="text-white font-bold">0:00.00</span>
+          <span id="circuit-best-lap" class="text-orange-400">BEST --:--.--</span>
+        </div>
+        <canvas id="circuit-minimap" style="display:none !important" width="136" height="100" class="mt-1 ml-auto bg-slate-950/70 border border-white/10"></canvas>
+      </div>
+
+      <!-- Drag Strip Telemetry Card (visible on Drag Strip) -->
+      <div id="drag-panel" class="glass rounded-sm px-3 py-2 text-right hidden min-w-[180px]">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-drag-tree" class="hud-btn-accent px-2 py-0.5 text-[10px] font-black mono">START TREE</button>
+          <span id="drag-light" class="mono text-[11px] font-black text-slate-200">READY</span>
+        </div>
+        <div class="mt-1.5 mono text-xs font-bold text-white">DIST <span id="drag-dist">0.000</span> / 1000 km</div>
+        <div class="mt-1 text-[10px] mono text-slate-400 flex flex-col gap-0.5">
+          <div>0-100 <span id="drag-0-100" class="text-white font-bold">--.--s</span></div>
+          <div>400m <span id="drag-400" class="text-white font-bold">--.--s</span></div>
+          <div>1000m <span id="drag-1000" class="text-white font-bold">--.--s</span></div>
+        </div>
+      </div>
+
+      <div id="drift-badge" class="glass rounded-sm px-3.5 py-2 text-right hidden">
+        <div class="mono text-[9px] uppercase tracking-[0.18em] text-orange-400 font-bold">DRIFTING</div>
+        <div class="flex items-baseline justify-end gap-2">
+          <span id="drift-points" class="mono text-lg font-black text-white">+0</span>
+          <span id="drift-mult" class="mono text-xs font-bold text-orange-400">x1.0</span>
+        </div>
+        <div id="drift-angle-live" class="mono text-[10px] text-slate-300">ANGLE 0°</div>
+      </div>
+    </div>
+
+    <!-- Bottom-Center: Gran Turismo 7 Exact Spec Meter Cluster -->
+    <div id="tacho-cluster" class="hud-tc flex flex-col items-center absolute top-2 left-1/2 -translate-x-1/2 z-10 pointer-events-auto select-none" style="transform: translateX(-50%) scale(0.94); transform-origin: top center;">
+      <!-- Top: Steering Red Dot + Curved Segmented Rev Bar + Inverted Trapezoid Speed/Gear Pod -->
+      <div class="flex flex-col items-center -mb-6 z-20">
+        <!-- Steering Angle Red Dot -->
+        <div class="relative w-44 h-2 mb-0.5">
+          <div id="gt7-steer-dot" class="absolute top-0 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_6px_#f43f5e]" style="left: 50%;"></div>
+        </div>
+        <!-- Curved Segmented Rev Bar (40 ticks, pink/magenta -> red flash) -->
+        <svg id="gt7-rev-svg" viewBox="0 0 220 20" class="w-[184px] sm:w-[210px] h-[18px] -mb-1">
+          <g id="gt7-rev-ticks"></g>
+        </svg>
+        <!-- Inverted Trapezoid Speed & Gear Housing -->
+        <div class="w-[170px] sm:w-[196px] bg-slate-950/55 backdrop-blur-md border-t border-white/25 px-5 py-1 flex items-center justify-center gap-3 shadow-xl" style="clip-path: polygon(0 0, 100% 0, 89% 100%, 11% 100%);">
+          <div class="flex flex-col items-end leading-none">
+            <span id="hud-speed" class="mono text-2xl sm:text-[26px] font-bold text-white tracking-wider leading-none">0</span>
+            <span class="text-[8px] text-slate-300 font-semibold mt-0.5">km/h</span>
+          </div>
+          <div class="w-px h-7 bg-white/25"></div>
+          <div class="flex items-baseline gap-1 leading-none">
+            <span id="hud-gear" class="mono text-2xl sm:text-[28px] font-bold text-white leading-none">1</span>
+            <span id="hud-trans-mode" class="text-[8px] font-bold text-slate-300">MT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Row: Tire Silhouette + Speedometer (White Arc) + Brake Bar + MFD + Throttle Bar + Tachometer (Red Arc + Boost) -->
+      <div class="flex items-end gap-1.5 sm:gap-2.5">
+        <!-- Bottom-Left: GT7 4-Tire Silhouette Widget -->
+        <div id="gt7-tire-silhouette" class="hidden flex-col items-center mb-2 mr-1">
+          <span id="gt7-tire-comp-f" class="mono text-[8px] font-bold text-slate-200 mb-0.5">DR</span>
+          <div class="flex items-center gap-1">
+            <div class="flex flex-col gap-2">
+              <div id="gt7-tire-fl" class="w-2 h-4 rounded-[1px] bg-white/90 border border-white/40"></div>
+              <div id="gt7-tire-rl" class="w-2 h-4 rounded-[1px] bg-white/90 border border-white/40"></div>
+            </div>
+            <!-- Top-down car outline -->
+            <svg viewBox="0 0 24 44" class="w-5 h-9 opacity-75">
+              <path d="M5,8 Q12,2 19,8 L20,36 Q12,41 4,36 Z" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+              <path d="M7,14 L17,14 L16,22 L8,22 Z" fill="rgba(203,213,225,0.25)" />
+            </svg>
+            <div class="flex flex-col gap-2">
+              <div id="gt7-tire-fr" class="w-2 h-4 rounded-[1px] bg-white/90 border border-white/40"></div>
+              <div id="gt7-tire-rr" class="w-2 h-4 rounded-[1px] bg-white/90 border border-white/40"></div>
+            </div>
+          </div>
+          <span id="gt7-tire-comp-r" class="mono text-[8px] font-bold text-slate-200 mt-0.5">DR</span>
+        </div>
+
+        <!-- Left: GT7 Analog Speedometer (Sweeping White Outer Arc, Fuel/Odo, Handbrake) -->
+        <div class="flex flex-col items-center">
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full">
+              <circle cx="100" cy="100" r="92" fill="rgba(10,14,22,0.48)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+              <!-- Background 270° track -->
+              <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"
+                stroke-dasharray="414.69 552.92" transform="rotate(135 100 100)" />
+              <!-- Active Sweeping WHITE Speed Arc -->
+              <circle id="gt7-speed-arc" cx="100" cy="100" r="88" fill="none" stroke="#ffffff" stroke-width="6"
+                stroke-dasharray="0 552.92" transform="rotate(135 100 100)" />
+              <!-- Major & Minor Ticks -->
+              <g stroke="#e2e8f0" stroke-width="1.8">
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-135 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-101.25 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-67.5 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-33.75 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(0 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(33.75 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(67.5 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(101.25 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(135 100 100)" />
+              </g>
+              <g fill="#e2e8f0" font-size="10" font-weight="600" font-family="Inter, sans-serif" text-anchor="middle">
+                <text x="50" y="146">0</text>
+                <text x="33" y="114">40</text>
+                <text x="38" y="76">80</text>
+                <text x="61" y="47">120</text>
+                <text x="100" y="38">160</text>
+                <text x="139" y="47">200</text>
+                <text x="162" y="76">240</text>
+                <text x="167" y="114">280</text>
+                <text x="150" y="146">320</text>
+              </g>
+              <text x="100" y="54" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="600" font-family="Inter, sans-serif">km/h</text>
+              <!-- Inner Fuel Gauge Arc (E .. F) -->
+              <path d="M 74 134 A 27 27 0 1 1 126 134" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.5" />
+              <path d="M 74 134 A 27 27 0 1 1 124 128" fill="none" stroke="#e2e8f0" stroke-width="2.5" />
+              <text x="66" y="142" fill="#94a3b8" font-size="7" font-weight="700">E</text>
+              <text x="131" y="142" fill="#94a3b8" font-size="7" font-weight="700">F</text>
+              <!-- Hidden legacy speed-needle hook -->
+              <g id="speed-needle" style="display:none;"></g>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-end pb-4 pointer-events-none gap-1">
+              <span id="ind-ebrk" class="px-1.5 py-0 rounded-full text-[8px] mono font-black bg-slate-900/60 text-slate-500 border border-white/15">(!)</span>
+              <span id="gt7-odo" class="mono text-[9px] text-white bg-slate-950/80 px-2 py-0.5 rounded-sm border border-white/15 tracking-wider">00000.0</span>
+            </div>
+          </div>
+          <!-- Left Assist Circle Icons -->
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="ind-abs" class="px-1.5 py-0.5 rounded-full text-[8px] mono font-black text-white bg-slate-950/60 border border-white/25">ABS</span>
+          </div>
+        </div>
+
+        <!-- Vertical Brake Bar (#16) -->
+        <div class="flex flex-col items-center mb-3">
+          <div class="relative w-2.5 h-20 sm:h-24 bg-slate-950/65 border border-white/25 overflow-hidden">
+            <div id="gt7-brk-bar" class="absolute bottom-0 left-0 right-0 bg-white" style="height: 0%;"></div>
+            <div id="gt7-abs-bar" class="absolute bottom-0 left-0 right-0 bg-rose-500/95" style="height: 0%;"></div>
+          </div>
+          <span class="text-[8px] mono text-slate-300 mt-0.5">(B)</span>
+        </div>
+
+        <!-- Center MFD Display (Brake Balance / Live G & Torque) -->
+        <div class="hidden md:flex flex-col items-center justify-center w-[126px] h-[96px] mb-3 px-2 py-1 rounded bg-slate-950/35 border border-white/10">
+          <div class="text-[9px] text-slate-200 font-semibold tracking-wide mb-1">Brake Balance</div>
+          <svg viewBox="0 0 120 44" class="w-24 h-9">
+            <path d="M 14 40 A 46 46 0 0 1 106 40" fill="none" stroke="#e11d48" stroke-width="3.5" />
+            <rect x="57" y="-2" width="6" height="5" fill="#ffffff" />
+          </svg>
+          <div class="flex items-center justify-between w-full text-[8px] text-slate-300 mono mt-0.5">
+            <span>FRONT</span>
+            <span id="hud-mfd-bias" class="text-white font-bold">0</span>
+            <span>REAR</span>
+          </div>
+        </div>
+
+        <!-- Vertical Throttle Bar (#19) -->
+        <div class="flex flex-col items-center mb-3">
+          <div class="relative w-2.5 h-20 sm:h-24 bg-slate-950/65 border border-white/25 overflow-hidden">
+            <div id="gt7-thr-bar" class="absolute bottom-0 left-0 right-0 bg-white" style="height: 0%;"></div>
+            <div id="gt7-tcs-bar" class="absolute bottom-0 left-0 right-0 bg-rose-500/95" style="height: 0%;"></div>
+          </div>
+          <span class="text-[8px] mono text-slate-300 mt-0.5">)(</span>
+        </div>
+
+        <!-- Right: GT7 Analog Tachometer (Sweeping RED Outer Arc + Boost x100 kPa Sub-Gauge) -->
+        <div class="flex flex-col items-center">
+          <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center">
+            <svg viewBox="0 0 200 200" class="w-full h-full">
+              <circle cx="100" cy="100" r="92" fill="rgba(10,14,22,0.48)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+              <!-- Background 270° track -->
+              <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"
+                stroke-dasharray="414.69 552.92" transform="rotate(135 100 100)" />
+              <!-- Active Sweeping RED RPM Arc (GT7 signature!) -->
+              <circle id="gt7-tacho-arc" cx="100" cy="100" r="88" fill="none" stroke="#ef4444" stroke-width="6.5"
+                stroke-dasharray="0 552.92" transform="rotate(135 100 100)" />
+              <g stroke="#e2e8f0" stroke-width="1.8">
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-135 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-105 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-75 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-45 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(-15 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(15 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(45 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" transform="rotate(75 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" stroke="#ef4444" transform="rotate(105 100 100)" />
+                <line x1="100" y1="13" x2="100" y2="23" stroke="#ef4444" transform="rotate(135 100 100)" />
+              </g>
+              <g fill="#e2e8f0" font-size="10.5" font-weight="600" font-family="Inter, sans-serif" text-anchor="middle">
+                <text x="48" y="148">0</text>
+                <text x="32" y="118">1</text>
+                <text x="36" y="84">2</text>
+                <text x="53" y="55">3</text>
+                <text x="82" y="39">4</text>
+                <text x="118" y="39">5</text>
+                <text x="147" y="55">6</text>
+                <text x="164" y="84">7</text>
+                <text x="167" y="118" fill="#ef4444">8</text>
+                <text x="152" y="148" fill="#ef4444">9</text>
+              </g>
+              <text x="100" y="54" text-anchor="middle" fill="#cbd5e1" font-size="8" font-weight="600" font-family="Inter, sans-serif">x1000rpm</text>
+              <!-- Embedded GT7 Turbo Boost Arc (-1 .. 0 .. 1 .. 2 x100 kPa) -->
+              <circle cx="100" cy="142" r="26" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4"
+                stroke-dasharray="115 164" transform="rotate(140 100 142)" />
+              <circle id="gt7-boost-arc" cx="100" cy="142" r="26" fill="none" stroke="#ffffff" stroke-width="4"
+                stroke-dasharray="0 164" transform="rotate(140 100 142)" />
+              <text x="72" y="156" fill="#94a3b8" font-size="7" font-weight="700">0</text>
+              <text x="100" y="112" fill="#94a3b8" font-size="7" font-weight="700" text-anchor="middle">1</text>
+              <text x="128" y="156" fill="#94a3b8" font-size="7" font-weight="700">2</text>
+              <text x="100" y="176" fill="#94a3b8" font-size="6.5" font-weight="700" text-anchor="middle">-1</text>
+              <text x="124" y="168" fill="#94a3b8" font-size="6" font-weight="600">x100kPa</text>
+              <!-- Hidden legacy hooks -->
+              <g id="tacho-needle" style="display:none;"></g>
+              <g id="gt7-boost-needle" style="display:none;"></g>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-end pb-1.5 pointer-events-none">
+              <span id="hud-boost" class="mono text-[8px] text-sky-300 font-bold opacity-85">-0.60b</span>
+              <span id="hud-rpm" class="mono text-[8px] text-slate-400 hidden">920</span>
+            </div>
+          </div>
+          <!-- Right Assist Circle Icons -->
+          <div class="flex items-center gap-1 mt-0.5">
+            <span id="ind-tcs" class="px-1.5 py-0.5 rounded-full text-[8px] mono font-black text-slate-500 bg-slate-950/60 border border-white/15">TCS</span>
+            <span id="ind-csa" class="px-1.5 py-0.5 rounded-full text-[8px] mono font-black text-white bg-slate-950/60 border border-white/25">CSA</span>
+            <button id="btn-shift-up" class="w-4 h-4 rounded bg-slate-800/80 hover:bg-slate-700 border border-white/15 text-[8px] font-bold text-slate-200 leading-none" title="Shift Up (E)">▲</button>
+            <button id="btn-shift-down" class="w-4 h-4 rounded bg-slate-800/80 hover:bg-slate-700 border border-white/15 text-[8px] font-bold text-slate-200 leading-none" title="Shift Down (Q)">▼</button>
+          </div>
+        </div>
+
+        <!-- Integrated 4-Wheel Tire Load & Grip Mini-Indicator beside Meters (toggleable via TEL) -->
+        <div id="telemetry-panel" class="glass rounded-xl px-2 py-1.5 shadow-xl mb-2 hidden flex-col gap-1 min-w-[106px]">
+          <div class="flex items-center justify-between text-[8px] mono text-slate-400">
+            <span class="text-sky-400 font-bold">TIRES</span>
+            <span id="tel-slip">0.0°</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <div class="bg-slate-900/90 rounded px-1 py-0.5 border border-white/10">
+              <div class="flex justify-between text-[8px] text-slate-400"><span>FL <span id="temp-fl" class="text-sky-300 mono">45°</span></span><span id="fz-fl" class="mono">0</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="grip-fl" class="h-full bg-emerald-400" style="width:20%"></div></div>
+            </div>
+            <div class="bg-slate-900/90 rounded px-1 py-0.5 border border-white/10">
+              <div class="flex justify-between text-[8px] text-slate-400"><span>FR <span id="temp-fr" class="text-sky-300 mono">45°</span></span><span id="fz-fr" class="mono">0</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="grip-fr" class="h-full bg-emerald-400" style="width:20%"></div></div>
+            </div>
+            <div class="bg-slate-900/90 rounded px-1 py-0.5 border border-white/10">
+              <div class="flex justify-between text-[8px] text-slate-400"><span>RL <span id="temp-rl" class="text-sky-300 mono">45°</span></span><span id="fz-rl" class="mono">0</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="grip-rl" class="h-full bg-orange-400" style="width:20%"></div></div>
+            </div>
+            <div class="bg-slate-900/90 rounded px-1 py-0.5 border border-white/10">
+              <div class="flex justify-between text-[8px] text-slate-400"><span>RR <span id="temp-rr" class="text-sky-300 mono">45°</span></span><span id="fz-rr" class="mono">0</span></div>
+              <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="grip-rr" class="h-full bg-orange-400" style="width:20%"></div></div>
+            </div>
+          </div>
+          <div class="flex justify-between text-[8px] text-slate-400 mono">
+            <span id="tel-g">0.00G</span>
+            <span id="tel-wt">50/50</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wrong-Way Alert Banner -->
+    <div id="hud-wrong-way" class="hidden fixed top-28 sm:top-32 inset-x-0 mx-auto w-fit z-30 pointer-events-none px-4 py-1.5 rounded bg-rose-950/90 border-2 border-rose-500 shadow-[0_0_24px_rgba(244,63,94,0.55)] flex items-center gap-2">
+      <span class="text-rose-400 text-base font-black animate-pulse">⚠</span>
+      <div class="flex flex-col leading-tight text-center">
+        <span class="mono text-xs sm:text-sm font-black tracking-[0.2em] text-rose-400">WRONG WAY</span>
+        <span class="text-[10px] font-bold text-rose-100">逆走しています</span>
+      </div>
+      <span class="text-rose-400 text-base font-black animate-pulse">⚠</span>
+    </div>
+
+    <!-- Interactive Steering Wheel & Touch Controls (Configurable Position) -->
+    <div id="touch-controls-layer" class="absolute bottom-3 left-3 right-3 z-20 flex justify-between items-end pointer-events-none">
+      <!-- Steering Wheel / Mobile Left-Right Buttons Cluster -->
+      <div id="ctrl-steer-group" class="hud-bl pointer-events-auto flex flex-col items-center gap-1.5">
+        <!-- Mobile Virtual Analog Steering Joystick -->
+        <div id="mobile-steer-joystick" class="hidden touch-btn relative w-full items-center justify-center overflow-hidden select-none touch-none" style="height: clamp(10.5rem, 30vh, 18rem);">
+          <div class="pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 h-[2px] bg-white/15"></div>
+          <div class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-white/20 bg-white/[0.03]"></div>
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs mono font-bold text-white/35">◀</span>
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs mono font-bold text-white/35">▶</span>
+          <div id="joy-knob" class="pointer-events-none w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-white/60 bg-white/15 flex items-center justify-center transition-transform duration-75">
+            <div class="w-4 h-4 rounded-full bg-orange-500"></div>
+          </div>
+        </div>
+        <div id="steer-wheel-stage" class="relative flex items-center justify-center">
+        <!-- Mobile / Tablet Overlay Steering Buttons -->
+        <div id="mobile-steer-buttons" class="hidden items-end gap-5 sm:gap-6">
+          <button id="t-steer-left" class="touch-btn w-20 sm:w-24 h-24 sm:h-28 text-2xl font-black text-white border-white/25 flex flex-col items-center justify-center gap-0.5">
+            <span>◀</span>
+            <span class="text-[9px] mono text-slate-400 font-bold">LEFT</span>
+          </button>
+          <button id="t-steer-right" class="touch-btn w-20 sm:w-24 h-24 sm:h-28 text-2xl font-black text-white border-white/25 flex flex-col items-center justify-center gap-0.5">
+            <span>▶</span>
+            <span class="text-[9px] mono text-slate-400 font-bold">RIGHT</span>
+          </button>
+        </div>
+        <div id="steer-wheel-wrap" class="relative w-32 h-32 sm:w-36 sm:h-36 cursor-grab active:cursor-grabbing touch-none select-none" title="ドラッグ/タッチでステアリング操作">
+          <svg id="steer-wheel-svg" viewBox="0 0 200 200" class="w-full h-full drop-shadow-[0_6px_16px_rgba(0,0,0,0.75)]">
+            <!-- Outer Leather Rim -->
+            <circle cx="100" cy="100" r="84" fill="none" stroke="#181c24" stroke-width="20" />
+            <circle cx="100" cy="100" r="84" fill="none" stroke="#2d3442" stroke-width="15" stroke-dasharray="12 3" opacity="0.35" />
+            <!-- Top Center Drift Stripe (Orange) -->
+            <path d="M 92 16 A 84 84 0 0 1 108 16" fill="none" stroke="#f97316" stroke-width="20" stroke-linecap="butt" />
+            <!-- 3 Brushed Metal Spokes -->
+            <path d="M 24 94 L 78 96 L 78 106 L 24 108 Z" fill="#64748b" stroke="#0f172a" stroke-width="2" />
+            <path d="M 176 94 L 122 96 L 122 106 L 176 108 Z" fill="#64748b" stroke="#0f172a" stroke-width="2" />
+            <path d="M 92 122 L 108 122 L 112 178 L 88 178 Z" fill="#475569" stroke="#0f172a" stroke-width="2" />
+            <!-- Center Horn Hub -->
+            <circle cx="100" cy="100" r="28" fill="#0f172a" stroke="#94a3b8" stroke-width="3" />
+            <circle cx="100" cy="100" r="18" fill="#1e293b" stroke="#f97316" stroke-width="1.5" />
+            <text x="100" y="104" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900" font-family="Inter, sans-serif">DRIFT</text>
+          </svg>
+        </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <div id="steer-angle-readout" class="mono text-[10px] text-slate-300 bg-slate-900/75 px-2 py-0.5 rounded-full border border-white/10">
+            0° (Tire 0.0°)
+          </div>
+          <button id="btn-mobile-steer-mode" class="hidden mono text-[10px] text-sky-300 bg-slate-900/85 px-2 py-0.5 rounded-full border border-sky-400/35 hover:bg-sky-500/20">
+            ◀▶ / ハンドル
+          </button>
+        </div>
+      </div>
+
+      <!-- Pedals & Gear Shift Cluster (SIDE above Gear +, Gear -/+ above Brake & Gas) -->
+      <div id="ctrl-pedal-group" class="hud-br pointer-events-auto flex items-end gap-2">
+        <div id="ctrl-pedal-aux" class="flex items-end gap-2">
+          <button id="t-clutch" class="touch-btn w-14 sm:w-16 h-20 sm:h-24 px-1.5 text-[11px] mono font-black text-sky-300 border-sky-400/35 flex flex-col items-center justify-center gap-0.5">
+            <span>CLUTCH</span>
+            <span class="text-[8px] text-sky-300/70">KICK</span>
+          </button>
+        </div>
+        <div id="ctrl-pedal-right-col" class="flex flex-col items-stretch gap-2">
+          <div id="ctrl-pedal-top-ebrake" class="flex flex-row gap-2">
+            <div class="flex-1 pointer-events-none"></div>
+            <button id="t-ebrake" class="touch-btn flex-1 h-11 sm:h-12 px-2 text-xs mono font-black text-orange-400 border-orange-500/35 flex flex-col items-center justify-center gap-0.5">
+              <span>SIDE</span>
+              <span class="text-[8px] text-orange-300/70">HAND</span>
+            </button>
+          </div>
+          <div id="ctrl-pedal-shifts" class="flex flex-row gap-2">
+            <button id="t-shift-down" class="touch-btn flex-1 h-12 sm:h-14 text-xs font-black text-slate-100 flex items-center justify-center">ギア -</button>
+            <button id="t-shift-up" class="touch-btn flex-1 h-12 sm:h-14 text-xs font-black text-slate-100 flex items-center justify-center">ギア +</button>
+          </div>
+          <div id="ctrl-pedal-main" class="flex items-end gap-2">
+            <button id="t-brake" class="touch-btn w-20 sm:w-22 h-24 sm:h-28 text-sm font-black text-rose-100 border-rose-500/40 flex flex-col items-center justify-center gap-0.5">
+              <span>ブレーキ</span>
+              <span class="text-[8px] mono text-rose-300/75">BRAKE</span>
+            </button>
+            <button id="t-gas" class="touch-btn relative overflow-hidden w-20 sm:w-24 h-28 sm:h-32 px-2 text-sm font-black text-white border-orange-500/55 bg-orange-500/15 flex flex-col items-center justify-center gap-0.5 select-none touch-none">
+              <div class="pointer-events-none absolute top-0 left-0 right-0 h-[22%] bg-orange-400/18 border-b border-dashed border-orange-300/55 flex items-center justify-center">
+                <span class="text-[8px] mono font-black tracking-wider text-orange-200/90">100% FULL</span>
+              </div>
+              <div id="t-gas-fill" class="pointer-events-none absolute inset-0 bg-gradient-to-t from-orange-500/55 to-amber-400/45" style="transform-origin:bottom;transform:scaleY(0);will-change:transform"></div>
+              <span class="relative z-10 pointer-events-none mt-2">アクセル</span>
+              <span id="t-gas-pct" class="relative z-10 pointer-events-none text-[9px] mono font-bold text-orange-200/90">SLIDE / ACCEL</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bumper Cam Overlay Frame (Subtle HUD when in Bumper Cam) -->
+    <!-- Custom Course Builder Studio (Live 3D Preview + Interactive Dock) -->
+    <div id="course-builder-modal" class="hidden fixed inset-0 z-40 pointer-events-none flex flex-col md:flex-row justify-end items-stretch p-2 sm:p-3 gap-2">
+      <!-- Top-Left 3D Preview Hint & Camera Mode Pill -->
+      <div class="pointer-events-auto self-start glass rounded-sm px-2.5 py-1.5 flex items-center gap-2 border border-emerald-500/35">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="mono text-[10px] font-bold text-white">3D LIVE PREVIEW</span>
+        <span class="hidden sm:inline text-[10px] text-slate-300">ドラッグで3D回転 / ホイールで拡大縮小</span>
+        <button id="btn-builder-cam-view" class="hud-btn px-2 py-0.5 text-[10px] mono font-bold text-sky-300 border-sky-400/40">視点: 全体俯瞰</button>
+      </div>
+
+      <!-- Docked Right-Side Editor Panel -->
+      <div class="pointer-events-auto glass rounded-md border border-white/15 w-full md:w-[370px] max-h-[58vh] md:max-h-[96vh] overflow-y-auto p-2.5 sm:p-3 flex flex-col gap-2 mt-auto md:mt-0 md:ml-auto">
+        <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+          <div>
+            <div class="mono text-[9px] tracking-[0.2em] text-emerald-400 font-bold">COURSE BUILDER 3D</div>
+            <h2 class="text-xs sm:text-sm font-black text-white">コース自作（3Dリアルタイムプレビュー）</h2>
+          </div>
+          <button id="btn-builder-close" class="hud-btn px-2 py-0.5 text-[11px] font-bold">✕ 閉じる</button>
+        </div>
+
+        <!-- Compact Interactive 2D Minimap Editor -->
+        <div class="flex flex-col gap-1">
+          <canvas id="builder-canvas" width="480" height="320" class="w-full aspect-[3/2] rounded bg-slate-950/95 border border-white/15 cursor-crosshair touch-none"></canvas>
+          <div class="flex items-center justify-between text-[9px] mono text-slate-400">
+            <span id="builder-stats">ポイント: 0 | 0.00 km</span>
+            <span>タップ追加 / ドラッグ移動 / 右削除</span>
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="grid grid-cols-4 gap-1">
+          <button id="btn-preset-oval" class="hud-btn py-1 text-[10px] font-bold">オーバル</button>
+          <button id="btn-preset-tech" class="hud-btn py-1 text-[10px] font-bold">テクニカル</button>
+          <button id="btn-preset-touge" class="hud-btn py-1 text-[10px] font-bold">峠</button>
+          <button id="btn-preset-megahill" class="hud-btn py-1 text-[10px] font-bold text-amber-300 border-amber-500/40">激坂!</button>
+        </div>
+
+        <!-- Track Global Settings -->
+        <div class="border-t border-white/10 pt-1.5 flex flex-col gap-1 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-slate-200">
+              <input id="chk-builder-closed" type="checkbox" checked class="accent-emerald-500 w-3.5 h-3.5" />
+              <span>周回コース</span>
+            </label>
+            <div class="flex items-center gap-2 flex-1 max-w-[180px]">
+              <span class="text-[10px] mono text-slate-300 shrink-0">幅 <b id="val-builder-width">11.0m</b></span>
+              <input id="rng-builder-width" type="range" min="8" max="18" step="0.5" value="11" class="w-full accent-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Point Controls (Extreme Steep Hills: -150m to +300m!) -->
+        <div class="border-t border-white/10 pt-1.5 flex flex-col gap-1.5 text-xs">
+          <div class="mono text-[10px] text-emerald-400 font-bold" id="lbl-builder-sel">選択ポイント: #1</div>
+          <div>
+            <div class="flex justify-between text-[10px] mono text-slate-300">
+              <span>標高 (Elevation / 激坂対応)</span><span id="val-builder-elev" class="text-sky-300 font-bold">0 m</span>
+            </div>
+            <input id="rng-builder-elev" type="range" min="-150" max="300" step="2" value="0" class="w-full accent-sky-400" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] mono text-slate-300">
+              <span>バンク角 (Bank)</span><span id="val-builder-bank" class="text-orange-300 font-bold">0.0°</span>
+            </div>
+            <input id="rng-builder-bank" type="range" min="-15" max="15" step="0.5" value="0" class="w-full accent-orange-400" />
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button id="btn-builder-undo" class="hud-btn py-1 text-[10px] font-bold">1つ戻す</button>
+            <button id="btn-builder-del" class="hud-btn py-1 text-[10px] font-bold text-rose-300 border-rose-500/30">選択削除</button>
+            <button id="btn-builder-clear" class="hud-btn py-1 text-[10px] font-bold text-rose-400 border-rose-500/40">全消去</button>
+          </div>
+        </div>
+
+        <div class="border-t border-white/10 pt-1.5 grid grid-cols-2 gap-1.5">
+          <button id="btn-builder-export" class="hud-btn py-1 text-[10px] mono font-bold">JSONコピー</button>
+          <button id="btn-builder-import" class="hud-btn py-1 text-[10px] mono font-bold">JSON読込</button>
+        </div>
+
+        <button id="btn-builder-drive" class="hud-btn-accent w-full py-2 text-sm font-black tracking-wide rounded">
+          このコースを走る！ (DRIVE)
+        </button>
+      </div>
+    </div>
+
+    <div id="bumper-vignette" class="pointer-events-none fixed inset-0 hidden" style="box-shadow: inset 0 0 90px rgba(0,0,0,0.65);"></div>
+
+    <!-- Live Tuning / Setting Mode Drawer (Docked left below action bar, clear of steering wheel & right-side HUD) -->
+    <div id="tuning-drawer" class="hud-tl hidden fixed top-24 left-3 z-30 w-[330px] max-w-[90vw] max-h-[calc(100vh-275px)] bg-slate-950/95 border border-white/15 rounded-sm shadow-2xl flex flex-col pointer-events-auto text-xs">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-white/10 bg-slate-900/90">
+        <div>
+          <div class="mono text-[9px] tracking-[0.2em] text-orange-400 uppercase">LIVE VEHICLE SETUP</div>
+          <div class="text-xs font-black text-white">セッティングモード <span id="tuning-mode-badge" class="mono text-[10px] text-emerald-400 ml-1">[リアル挙動]</span></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-tuning-reset" class="px-2 py-1 rounded-sm bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-white/15">初期化</button>
+          <button id="btn-tuning-close" class="px-2 py-1 rounded-sm bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-white/15">✕</button>
+        </div>
+      </div>
+      <div id="tuning-live-strip" class="px-3 py-1.5 bg-slate-900/60 border-b border-white/10 mono text-[10px] text-slate-300 flex justify-between">
+        <span id="tun-tel-spd">0 km/h</span>
+        <span id="tun-tel-g">0.00 G</span>
+        <span id="tun-tel-slip">Slip 0.0°</span>
+        <span id="tun-tel-wt">F 50%</span>
+      </div>
+      <div id="tuning-tabs" class="grid grid-cols-5 border-b border-white/10 text-[10px] font-bold bg-slate-950"></div>
+      <div id="tuning-body" class="p-3 space-y-2.5 overflow-y-auto flex-1"></div>
+    </div>
+
+    <!-- Start / Main Menu Overlay (Sketch-faithful: iPad / Mobile Landscape 2-Col + Mobile Portrait Translucent Overlay) -->
+    <div id="main-menu-overlay" class="fixed inset-0 z-40 pointer-events-auto flex flex-col justify-between p-3 sm:p-6 md:p-8" style="background: radial-gradient(circle at 30% 55%, rgba(15,23,42,0.10) 0%, rgba(2,6,23,0.58) 100%);">
+      <div class="w-full h-full flex flex-col landscape:flex-row md:flex-row items-stretch justify-between gap-3 sm:gap-5 max-w-7xl mx-auto">
+
+        <!-- Hidden Dev Mode 4-Tap Trigger (Bottom-Left of Main Menu, Non-Mobile) -->
+        <div id="dev-menu-tap-zone" class="fixed bottom-0 left-0 w-32 h-28 z-50 pointer-events-auto" title=""></div>
+        <!-- Left / Top: Title & Live Rotating Car Showcase -->
+        <div class="flex flex-col justify-between pointer-events-none shrink-0 landscape:flex-1 md:flex-1">
+          <div class="px-1 py-1 sm:p-2">
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black italic tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] leading-none flex items-center gap-2 flex-wrap">
+              <span>UMOU <span class="text-orange-400">Racing</span></span>
+              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">EVO</span>
+            </h1>
+          </div>
+          <div class="hidden landscape:block md:block space-y-0.5 px-2 pb-1">
+            <div id="menu-hero-car-code" class="mono text-[11px] tracking-[0.22em] text-orange-400 uppercase font-bold">BNL R33 WIDEBODY</div>
+            <div id="menu-hero-car-spec" class="mono text-[10px] text-slate-300/85">2,568 CC TWIN-TURBO I6 / 1,540 KG / AWD</div>
+          </div>
+        </div>
+
+        <!-- Right / Center-Bottom: GAME MODE Card (translucent in portrait so rotating car shows subtly behind!) -->
+        <aside id="main-menu-aside" class="w-full landscape:w-[500px] sm:landscape:w-[560px] md:w-[560px] lg:w-[620px] min-h-[74vh] landscape:min-h-[90vh] md:min-h-[82vh] max-h-[90vh] landscape:max-h-[95vh] md:max-h-[94vh] my-auto rounded-[2px] border border-white/15 border-t-white/25 bg-[#090b10]/92 p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-4 shadow-2xl overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+            <div id="menu-card-title" class="text-xl sm:text-2xl font-black tracking-[0.16em] text-white uppercase">GAME MODE</div>
+            <button id="btn-menu-back" class="hidden hud-btn px-2.5 py-1 text-[10px] mono font-bold text-slate-200">← BACK</button>
+          </div>
+
+          <!-- Primary View: 5 Mode Buttons (Unified Sharp Motorsport Style) -->
+          <div id="menu-primary-view" class="flex flex-col gap-2.5 flex-1 justify-center">
+            <button data-sketch-mode="drive" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
+              <div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">DRIVE</div>
+                <div class="text-[11px] text-slate-400">羽毛高速（湾岸JCT・ウモウPA）・峠・自由走行</div>
+              </div>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
+            </button>
+
+            <button data-sketch-mode="timeattack" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
+              <div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">TIME ATTACK</div>
+                <div class="text-[11px] text-slate-400">ニュルニュル・羽毛高速・峠・サーキット最速アタック</div>
+              </div>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
+            </button>
+
+            <button data-sketch-mode="race" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
+              <div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">RACE</div>
+                <div class="text-[11px] text-slate-400">ニュルニュル AIバトル / 観戦ウォッチ</div>
+              </div>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
+            </button>
+
+            <button data-sketch-mode="drift" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
+              <div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">DRIFT</div>
+                <div class="text-[11px] text-slate-400">港湾コンテナ・サーキット・峠・ドラッグ</div>
+              </div>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
+            </button>
+
+            <button data-sketch-mode="multiplayer" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
+              <div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">ONLINE MULTIPLAYER</div>
+                <div class="text-[11px] text-slate-400">オンライン対戦・フリーラン / レース</div>
+              </div>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
+            </button>
+          </div>
+
+          <!-- Sub-View: Course Picker after clicking TIME ATTACK / RACE / DRIFT -->
+          <div id="menu-course-view" class="hidden flex-col gap-2 flex-1 justify-center"></div>
+
+          <!-- Bottom Compact Utility Buttons: Unified Sharp Style & Japanese Labels -->
+          <div class="grid grid-cols-4 gap-2 pt-2.5 border-t border-white/15">
+            <button id="btn-menu-device" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">設定</button>
+            <button id="btn-menu-car" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">車両設定</button>
+            <button id="btn-menu-credit" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">クレジット</button>
+            <button id="btn-menu-fullscreen" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">全画面</button>
+          </div>
+        </aside>
+
+        <!-- Brand-New Car Setting Studio (Shown beside / over the live 3D car with Stance, Paint, and Engine Rev!) -->
+        <aside id="car-setting-studio" class="hidden w-full landscape:w-[380px] sm:landscape:w-[420px] md:w-[440px] lg:w-[470px] max-h-[62vh] landscape:max-h-[94vh] md:max-h-[92vh] mt-auto landscape:my-auto md:my-auto rounded-[2px] border border-white/15 bg-[#0a0c10]/92 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2">
+            <div>
+              
+              <h2 class="text-lg font-black text-white tracking-tight">車両＆スタンス設定</h2>
+            </div>
+            <button id="btn-studio-back" class="hud-btn px-3 py-1.5 text-xs font-bold text-slate-200">← 戻る</button>
+          </div>
+
+          <!-- Camera Angle Pills + Engine Rev Trigger -->
+          <div class="bg-white/[0.03] border-t border-white/10 rounded-[2px] p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1 flex-wrap">
+                <button data-cam-ang="orbit" class="studio-ang-btn hud-btn px-2 py-1 text-[10px] font-bold">自動回転</button>
+                <button data-cam-ang="front" class="studio-ang-btn hud-btn px-2 py-1 text-[10px] font-bold">フロント</button>
+                <button data-cam-ang="rear" class="studio-ang-btn hud-btn px-2 py-1 text-[10px] font-bold">リア</button>
+                <button data-cam-ang="wheel" class="studio-ang-btn hud-btn px-2 py-1 text-[10px] font-bold">足回り</button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button id="btn-studio-blip" class="px-2.5 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 active:scale-95 border border-sky-400/50 text-sky-200 font-black text-[10px] mono select-none touch-none">軽く煽る</button>
+                <button id="btn-studio-rev" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-400 hover:to-rose-400 active:scale-95 text-slate-950 font-black text-[10px] mono shadow-lg select-none touch-none">全開吹かし</button>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-[10px] mono">
+              <span class="text-slate-400 shrink-0">アクセル:</span>
+              <input id="studio-thr-slider" type="range" min="0" max="100" step="1" value="0" class="flex-1 h-1.5 accent-orange-500 cursor-pointer" />
+              <span id="studio-thr-val" class="text-orange-300 font-bold w-9 text-right">0%</span>
+            </label>
+            <div class="flex items-center gap-2 text-[10px] mono">
+              <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden border border-white/10">
+                <div id="studio-rpm-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75" style="width: 10%;"></div>
+              </div>
+              <span id="studio-rpm-val" class="text-white font-bold w-16 text-right">900 RPM</span>
+              <span id="studio-boost-val" class="text-sky-300 font-bold w-14 text-right">-0.6b</span>
+            </div>
+          </div>
+
+          <!-- 3 Studio Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-900/70 p-1 rounded-lg border border-white/10">
+            <button data-studio-tab="car" class="studio-tab-btn py-1.5 rounded-md text-[11px] font-black bg-orange-500 text-slate-950">車種・カラー</button>
+            <button data-studio-tab="stance" class="studio-tab-btn py-1.5 rounded-md text-[11px] font-bold text-slate-300 hover:text-white">スタンス</button>
+            <button data-studio-tab="tune" class="studio-tab-btn py-1.5 rounded-md text-[11px] font-bold text-slate-300 hover:text-white">駆動・足回り</button>
+          </div>
+
+          <div id="studio-tab-body" class="flex flex-col gap-2.5 text-xs overflow-y-auto flex-1 pr-0.5"></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Pre-Drive Cinematic Selection Stage (Car Drop-In -> AT/MT -> Course Map -> Day/Night) -->
+    <div id="pre-drive-overlay" class="hidden fixed inset-0 z-40 pointer-events-none flex flex-col justify-between p-3 sm:p-6">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between gap-2 pointer-events-auto">
+        <div class="flex items-center gap-2">
+          <button id="btn-pd-back" class="hud-btn px-3 py-1.5 text-xs font-bold text-slate-200 bg-[#0a0c10]/85 border border-white/20 rounded-[2px]">← 戻る</button>
+          <div id="pd-mode-badge" class="px-3 py-1.5 rounded-[2px] bg-[#0a0c10]/85 border border-orange-500/60 text-orange-400 text-xs font-black tracking-[0.14em] uppercase">TIME ATTACK</div>
+        </div>
+        <div id="pd-step-pills" class="flex items-center gap-1.5 text-[10px] mono font-bold bg-[#0a0c10]/85 border border-white/15 px-3 py-1.5 rounded-[2px]">
+          <span data-pd-pill="car" class="text-orange-400">1. 車種</span>
+          <span class="text-slate-600">/</span>
+          <span data-pd-pill="trans" class="text-slate-500">2. AT/MT</span>
+          <span class="text-slate-600">/</span>
+          <span data-pd-pill="course" class="text-slate-500">3. コース</span>
+          <span class="text-slate-600">/</span>
+          <span data-pd-pill="time" class="text-slate-500">4. 昼/夜</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Car Selection (Left / Right Edge Buttons + Bottom Confirm) -->
+      <div id="pd-step-car" class="flex-1 relative flex flex-col justify-end items-center pb-2 sm:pb-4">
+        <button id="btn-pd-prev" aria-label="前の車" class="pointer-events-auto absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 w-14 h-20 sm:w-16 sm:h-24 rounded-[2px] bg-[#0a0c10]/80 hover:bg-orange-500/25 active:scale-95 border border-white/25 hover:border-orange-400 text-white text-2xl sm:text-3xl font-black flex items-center justify-center shadow-2xl transition">◀</button>
+        <button id="btn-pd-next" aria-label="次の車" class="pointer-events-auto absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 w-14 h-20 sm:w-16 sm:h-24 rounded-[2px] bg-[#0a0c10]/80 hover:bg-orange-500/25 active:scale-95 border border-white/25 hover:border-orange-400 text-white text-2xl sm:text-3xl font-black flex items-center justify-center shadow-2xl transition">▶</button>
+
+        <div class="pointer-events-auto w-full max-w-xl rounded-[2px] bg-[#0a0c10]/90 border border-white/20 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
+          <div class="text-center sm:text-left min-w-0">
+            <div class="flex items-center justify-center sm:justify-start gap-2">
+              <span id="pd-car-index" class="mono text-[10px] px-1.5 py-0.5 bg-white/10 text-slate-200 font-bold">1 / 10</span>
+              <span id="pd-car-name" class="text-base sm:text-lg font-black text-white truncate">BNL R33</span>
+            </div>
+            <div id="pd-car-spec" class="mono text-[10px] text-slate-300 truncate mt-0.5">2,568 CC TWIN-TURBO I6 / 1,540 KG / AWD</div>
+          </div>
+          <button id="btn-pd-confirm-car" class="w-full sm:w-auto shrink-0 px-7 py-2.5 rounded-[2px] bg-orange-500 hover:bg-orange-400 active:scale-95 text-slate-950 font-black text-sm tracking-wider shadow-lg transition">決定 →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Transmission Selection (Clean Motorsport Bottom Bar - keeps car unobstructed & super readable) -->
+      <div id="pd-step-trans" class="hidden flex-1 flex flex-col justify-end items-center pb-2 sm:pb-5 pointer-events-none">
+        <div class="pointer-events-auto w-full max-w-xl rounded-[2px] bg-[#0a0c10]/92 border border-white/25 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2">
+            <span class="text-sm sm:text-base font-black text-white tracking-wider">シフト操作を選択</span>
+            <span class="mono text-[10px] text-slate-400">TRANSMISSION</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-pd-trans-at" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-sky-500/20 active:scale-[0.98] border border-white/20 hover:border-sky-400 text-left transition flex flex-col gap-1">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xl sm:text-2xl font-black text-white">AT</span>
+                <span class="mono text-[10px] font-bold text-sky-300">オートマ</span>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">自動変速で手軽に走行</span>
+            </button>
+            <button id="btn-pd-trans-mt" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-orange-500/20 active:scale-[0.98] border border-white/20 hover:border-orange-400 text-left transition flex flex-col gap-1">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xl sm:text-2xl font-black text-white">MT</span>
+                <span class="mono text-[10px] font-bold text-orange-300">マニュアル</span>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">自分でギアを上げて走る</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Course Selection with Map + Course Name -->
+      <div id="pd-step-course" class="hidden flex-1 min-h-0 flex items-center justify-center pointer-events-auto overflow-hidden py-1 sm:py-2">
+        <div id="pd-course-container" class="pd-scroll-area w-full max-w-3xl rounded-[2px] bg-[#0a0c10]/92 border border-white/20 p-3 sm:p-5 flex flex-col gap-2.5 sm:gap-3 shadow-2xl max-h-[calc(100dvh-5.5rem)] sm:max-h-[82vh] overflow-y-auto">
+        </div>
+      </div>
+
+      <!-- Step 3.5: UMOU Expressway Start Location Selection -->
+      <div id="pd-step-shuto_spawn" class="hidden flex-1 min-h-0 flex items-center justify-center pointer-events-auto overflow-hidden py-1 sm:py-2">
+        <div id="pd-shuto-spawn-container" class="pd-scroll-area w-full max-w-2xl rounded-[2px] bg-[#0a0c10]/92 border border-white/20 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
+        </div>
+      </div>
+
+      <!-- Step 4: Time of Day Selection (Day / Night) -->
+      <div id="pd-step-time" class="hidden flex-1 flex flex-col justify-end items-center pb-2 sm:pb-5 pointer-events-none">
+        <div class="pointer-events-auto w-full max-w-xl rounded-[2px] bg-[#0a0c10]/92 border border-white/25 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2">
+            <span class="text-sm sm:text-base font-black text-white tracking-wider">時間帯を選択してスタート</span>
+            <span class="mono text-[10px] text-slate-400">TIME OF DAY</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-pd-time-day" class="py-4 px-4 rounded-[2px] bg-gradient-to-br from-sky-900/50 to-slate-900 hover:from-sky-500/30 hover:to-slate-800 active:scale-[0.98] border border-white/20 hover:border-sky-400 text-left transition flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="text-lg sm:text-xl font-black text-white">昼（DAY）</span>
+                <span class="text-lg">☀</span>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">明るい路面・コースが見やすい</span>
+            </button>
+            <button id="btn-pd-time-night" class="py-4 px-4 rounded-[2px] bg-gradient-to-br from-indigo-950/80 to-slate-950 hover:from-indigo-500/30 hover:to-slate-900 active:scale-[0.98] border border-white/20 hover:border-indigo-400 text-left transition flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="text-lg sm:text-xl font-black text-white">夜（NIGHT）</span>
+                <span class="text-lg">🌙</span>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">ヘッドライト・ナイト雰囲気</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Sub-Modals: Device Setting / Credit -->
+    <div id="menu-submodal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 pointer-events-auto">
+      <div class="glass rounded-xl border border-white/20 w-full max-w-md max-h-[88vh] overflow-y-auto p-4 flex flex-col gap-3 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-white/15 pb-2">
+          <h2 id="menu-submodal-title" class="text-sm font-black tracking-wider text-white uppercase">SETTING</h2>
+          <button id="btn-menu-submodal-close" class="hud-btn px-2.5 py-1 text-xs font-bold text-slate-200">✕</button>
+        </div>
+        <div id="menu-submodal-body" class="flex flex-col gap-2.5 text-xs text-slate-200"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ultra-Detailed Log Copy Fallback Modal -->
+  <div id="log-copy-modal" class="hidden fixed inset-0 z-[70] bg-black/80 flex items-center justify-center p-3 pointer-events-auto">
+    <div class="w-full max-w-2xl rounded-[2px] border border-white/20 bg-[#0b0d10] p-4 flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-white/15 pb-2">
+        <span class="text-sm font-bold text-white mono">TELEMETRY LOG EXPORT</span>
+        <button id="btn-log-modal-close" class="hud-btn px-3 py-1 text-xs font-bold">✕ 閉じる</button>
+      </div>
+      <textarea id="log-copy-textarea" readonly class="w-full h-72 bg-[#08090b] border border-white/15 rounded-[2px] p-2 text-[10px] mono text-zinc-200 select-text" style="-webkit-user-select: text; user-select: text;"></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <span id="log-copy-status" class="text-[11px] mono text-zinc-400"></span>
+        <button id="btn-log-modal-copy" class="px-4 py-1.5 rounded-[2px] bg-orange-500 hover:bg-orange-400 text-black text-xs font-bold mono">全選択してコピー</button>
+      </div>
+    </div>
+  </div>
+  <!-- Physics Verification & Performance Modal -->
+  <div id="verify-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3 pointer-events-auto">
+    <div class="w-full max-w-3xl max-h-[88vh] overflow-y-auto bg-slate-900 border border-white/15 rounded-xl p-4 text-slate-100 shadow-2xl space-y-3 text-xs">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2">
+        <div>
+          <h2 class="text-sm font-bold text-emerald-400">🔬 物理検証・パフォーマンス計測モード</h2>
+          <p class="text-[10px] text-slate-400">実物理エンジン定数・240Hz固定ステップによる定量的テスト＆リアルタイム計測</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-run-verify" class="px-3 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px]">全29テスト実行</button>
+          <button id="btn-close-verify" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]">✕</button>
+        </div>
+      </div>
+      <div id="verify-perf-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-950/70 p-2.5 rounded-lg border border-white/10 mono text-[10px]">
+        <div>FPS: <span id="vf-fps" class="text-emerald-400 font-bold">--</span> (Avg <span id="vf-avg-fps">--</span> / 1% <span id="vf-low-fps">--</span>)</div>
+        <div>Frame: <span id="vf-ft" class="text-sky-300">--</span>ms | Phys: <span id="vf-pt">--</span>ms | Prep: <span id="vf-rt">--</span>ms</div>
+        <div>DrawCalls: <span id="vf-dc" class="text-amber-300">--</span> | Polys: <span id="vf-tris">--</span> | Objs: <span id="vf-objs">--</span></div>
+        <div>Steps: <span id="vf-steps">--</span> | Discarded: <span id="vf-disc">--</span>ms</div>
+      </div>
+      <div id="verify-audio-ctrl" class="bg-slate-950/70 p-2.5 rounded-lg border border-white/10 mono text-[10px] space-y-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-400 font-bold">音源切り分け(v3.1):</span>
+          <button data-src="exh" class="aud-src-btn px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">排気:ON</button>
+          <button data-src="int" class="aud-src-btn px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">吸気:ON</button>
+          <button data-src="mech" class="aud-src-btn px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">機械:ON</button>
+          <button data-src="gear" class="aud-src-btn px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">ギア:ON</button>
+          <button data-src="turbo" class="aud-src-btn px-2 py-0.5 rounded bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">ターボ:ON</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-slate-400 font-bold">吸気相対ゲイン:</span>
+          <button data-intgain="1.0" class="aud-int-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/15">1.0 (0dB)</button>
+          <button data-intgain="0.5" class="aud-int-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/15">0.5 (-6dB)</button>
+          <button data-intgain="0.25" class="aud-int-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/15">0.25 (-12dB)</button>
+          <button data-intgain="0.08" class="aud-int-btn px-2 py-0.5 rounded bg-sky-500/30 text-sky-300 border border-sky-400/50">0.08 (-22dB)</button>
+          <button data-intgain="0.0" class="aud-int-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-white/15">0 (Mute)</button>
+        </div>
+      </div>
+      <div id="verify-tel-live" class="bg-slate-950/70 p-2.5 rounded-lg border border-white/10 mono text-[10px] text-slate-300 leading-relaxed">
+        リアルタイムテレメトリー待機中...
+      </div>
+      <div id="verify-results" class="space-y-1.5 mono text-[10px]">
+        <div class="text-slate-400">「全29テスト実行」を押すと、通常プレイと同一の物理コア＋Digital Waveguide音響DSPで駆動系・エネルギー収支・AT・ターボ・後退・音響スペクトル・DSP負荷を検証します。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ONLINE MULTIPLAYER IN-GAME HUD (MAX 16P, COMPACT CORNER PILL) -->
+  <div id="mp-ingame-hud" class="hidden fixed top-20 sm:top-14 left-3 z-40 pointer-events-auto flex flex-col items-start gap-1.5 max-w-[92vw]">
+    <div class="flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/82 border border-emerald-400/35 shadow-lg backdrop-blur-md text-[10px] whitespace-nowrap">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <span class="mono font-bold text-slate-200 whitespace-nowrap" id="mp-hud-count">1P</span>
+      <span class="mono text-sky-300 whitespace-nowrap" id="mp-hud-ping">--ms</span>
+      <button id="mp-hud-toggle-list" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] mono text-slate-200 border border-white/10 whitespace-nowrap">順位</button>
+      <button id="mp-hud-toggle-chat" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] mono text-slate-200 border border-white/10 whitespace-nowrap">💬</button>
+      <button id="mp-hud-toggle-menu" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] mono text-emerald-300 border border-emerald-400/30 whitespace-nowrap" title="ルーム情報・退出">▾</button>
+    </div>
+    <div id="mp-hud-room-menu" class="hidden rounded-lg bg-slate-950/90 border border-white/15 px-2.5 py-2 shadow-xl backdrop-blur-md flex flex-col gap-1.5 max-w-[240px]">
+      <div class="mono font-bold text-emerald-300 text-[11px] truncate" id="mp-hud-room">ROOM: -----</div>
+      <div class="flex items-center gap-1.5">
+        <button id="mp-hud-lobby" class="flex-1 px-2 py-1 rounded bg-orange-500/20 hover:bg-orange-500/35 text-[10px] mono text-orange-300 border border-orange-400/40 whitespace-nowrap">ロビー</button>
+        <button id="mp-hud-leave" class="flex-1 px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/35 text-[10px] mono text-rose-300 border border-rose-400/40 whitespace-nowrap">退出</button>
+      </div>
+    </div>
+    <div id="mp-hud-standings" class="hidden w-72 sm:w-80 rounded-lg bg-slate-950/88 border border-white/15 p-2 shadow-xl backdrop-blur-md text-[11px] mono space-y-1"></div>
+    <div id="mp-hud-chat-box" class="hidden w-72 sm:w-80 rounded-lg bg-slate-950/90 border border-white/15 p-2 shadow-xl backdrop-blur-md flex flex-col gap-1.5">
+      <div id="mp-hud-chat-log" class="max-h-28 overflow-y-auto text-[11px] space-y-0.5 text-slate-200"></div>
+      <div class="grid grid-cols-4 gap-1">
+        <button data-mp-emote="よろしく！" class="mp-emote-btn py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-200 border border-white/10">よろしく</button>
+        <button data-mp-emote="ナイス！" class="mp-emote-btn py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-emerald-300 border border-white/10">ナイス</button>
+        <button data-mp-emote="ごめん！" class="mp-emote-btn py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-amber-300 border border-white/10">ごめん</button>
+        <button data-mp-emote="もう1本！" class="mp-emote-btn py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 border border-white/10">もう1本</button>
+      </div>
+      <div class="flex gap-1">
+        <input id="mp-hud-chat-input" type="text" maxlength="80" placeholder="チャット入力..." class="flex-1 bg-slate-900 border border-white/15 rounded px-2 py-1 text-xs text-white outline-none" />
+        <button id="mp-hud-chat-send" class="px-2.5 py-1 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">送信</button>
+      </div>
+    </div>
+    <div id="mp-hud-toast" class="hidden px-3 py-1 rounded-full bg-slate-950/85 border border-white/15 text-xs text-white shadow"></div>
+  </div>
+  <div id="mp-countdown" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+    <div id="mp-countdown-text" class="text-6xl sm:text-8xl font-black italic tracking-tighter text-orange-400 drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">3</div>
+  </div>
+
+  <script defer src="assets/three.js"></script>
+  <script defer src="assets/peer.js"></script>
+  <script defer src="core/settings.js"></script>
+  <script defer src="data/vehicles.js"></script>
+  <script defer src="graphics/renderer.js"></script>
+  <script defer src="graphics/forest.js"></script>
+  <script defer src="tracks/docks.js"></script>
+  <script defer src="tracks/drift.js"></script>
+  <script defer src="tracks/pass.js"></script>
+  <script defer src="tracks/corkscrew.js"></script>
+  <script defer src="data/north.js"></script>
+  <script defer src="tracks/north.js"></script>
+  <script defer src="vehicles/chassis.js"></script>
+  <script defer src="vehicles/turbo.js"></script>
+  <script defer src="vehicles/truck.js"></script>
+  <script defer src="vehicles/street.js"></script>
+  <script defer src="vehicles/sedan.js"></script>
+  <script defer src="vehicles/compact.js"></script>
+  <script defer src="vehicles/widebody.js"></script>
+  <script defer src="graphics/particles.js"></script>
+  <script defer src="audio/profiles.js"></script>
+  <script defer src="audio/waveguide.js"></script>
+  <script defer src="audio/mixer.js"></script>
+  <script defer src="input/controls.js"></script>
+  <script defer src="input/pad.js"></script>
+  <script defer src="input/touch.js"></script>
+  <script defer src="physics/state.js"></script>
+  <script defer src="tracks/bay.js"></script>
+  <script defer src="ai/traffic.js"></script>
+  <script defer src="tracks/roads.js"></script>
+  <script defer src="data/expressway.js"></script>
+  <script defer src="tracks/expressway.js"></script>
+  <script defer src="ai/expressway.js"></script>
+  <script defer src="core/world.js"></script>
+  <script defer src="tracks/editor.js"></script>
+  <script defer src="vehicles/selection.js"></script>
+  <script defer src="physics/dynamics.js"></script>
+  <script defer src="physics/player.js"></script>
+  <script defer src="graphics/animation.js"></script>
+  <script defer src="ai/grid.js"></script>
+  <script defer src="ui/radar.js"></script>
+  <script defer src="audio/rivals.js"></script>
+  <script defer src="ai/racing.js"></script>
+  <script defer src="core/race.js"></script>
+  <script defer src="ui/hud.js"></script>
+  <script defer src="audio/spatial.js"></script>
+  <script defer src="graphics/drone.js"></script>
+  <script defer src="ui/menu.js"></script>
+  <script defer src="ui/staging.js"></script>
+  <script defer src="ui/garage.js"></script>
+  <script defer src="ui/tuning.js"></script>
+  <script defer src="graphics/camera.js"></script>
+  <script defer src="core/input-reset.js"></script>
+  <script defer src="physics/simulation.js"></script>
+  <script defer src="tests/vehicle.js"></script>
+  <script defer src="core/telemetry.js"></script>
+  <script defer src="graphics/quality.js"></script>
+  <script defer src="network/config.js"></script>
+  <script defer src="network/peer.js"></script>
+  <script defer src="network/session.js"></script>
+  <script defer src="network/lobby.js"></script>
+  <script defer src="graphics/weather.js"></script>
+  <script defer src="audio/surface.js"></script>
+  <script defer src="core/loop.js"></script>
+  <script defer src="core/boot.js"></script>
+  <script defer src="vehicles/club.js"></script>
+  <script defer src="ui/instruments.js"></script>
+  <script defer src="ui/front.js"></script>
+  <script defer src="ui/translate.js"></script>
+</body>
+</html>

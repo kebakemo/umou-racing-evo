@@ -1,0 +1,137 @@
+@font-face{font-family:Sport;src:url(../assets/sport.ttf) format('truetype');font-display:swap;font-weight:700;font-style:italic}
+:root{--accent:#ff5525;--gutter:5vw;--display:italic 700 1em/1 Sport,Impact,sans-serif}
+#evHome,#evGrid,#evSettings{font-family:Arial,'Noto Sans JP','Yu Gothic',sans-serif;color:#fff;font-weight:600}
+#evHome,#evGrid{position:fixed;inset:0;z-index:42;overflow:hidden}
+#evHome[hidden],#evGrid[hidden],.at-home #main-menu-overlay,.ev-ready #main-menu-overlay,#dev-menu-tap-zone{display:none!important}
+#evHome{background:#0c1016;isolation:isolate}
+.ev-bg{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#040810bf,transparent 55%),linear-gradient(#07091080,transparent 25%,transparent 58%,#070a10b0 76%,#080b10 100%),url(../assets/apex.webp) 80% 46%/cover;animation:ev-in .8s ease-out}
+@keyframes ev-in{from{opacity:.35}to{opacity:1}}
+#evHome header,#evHome nav,.ev-logo,.ev-go,#evHome footer,#evHome footer button,#evHome nav button,.ev-tabs button,#evSettings header,.ev-track,.ev-actions{display:flex;align-items:center}
+#evHome header{position:absolute;top:5.5%;width:100%;padding:0 var(--gutter);justify-content:space-between}
+.ev-logo{font:italic 1000 clamp(20px,2vw,40px)/1 Arial,sans-serif;letter-spacing:-.055em;gap:.18em;transform:skew(-5deg)}
+.ev-logo img{width:1.72em;margin-right:.16em}.ev-logo em{font-weight:800}.ev-logo small{font:var(--display);font-size:.58em;letter-spacing:.08em;background:var(--accent);padding:.16em .38em;margin-left:.45em}
+#evHome svg,#evGrid svg,#evSettings svg{width:21px;height:21px;flex-shrink:0}
+#evHome nav{gap:clamp(6px,1vw,22px)}
+#evHome nav button,#evSettings header button,#evBack{border:1px solid #fff4;background:#0a10196b;min-height:44px;padding:0 12px;gap:10px;font-size:14px;backdrop-filter:blur(12px);border-radius:5px}
+#evHome nav button:hover,#evSettings button:hover,#evBack:hover{background:#fff3}
+#evHome nav #evGarage{padding:0 18px}
+#evHome article{position:absolute;left:var(--gutter);top:30%;text-shadow:0 4px 24px #0007}
+#evLabel{display:flex;align-items:center;gap:13px;letter-spacing:.2em;font-size:clamp(10px, .92vw,18px);white-space:pre;font-weight:bold}
+#evLabel:before{content:'';background:var(--accent);height:3px;width:34px;transform:skew(-22deg)}
+#evName,#evGrid h2,#evSettings h2,.ev-tabs b{font:var(--display);color:#fff}
+#evName{margin:1.4vh 0 1.6vh -.03em;font-size:min(8.4vw,15vh);letter-spacing:-.036em;line-height:1.03}
+#evDesc{font-size:clamp(14px,1.26vw,25px);color:#edf0f4;font-weight:500;letter-spacing:.04em}
+.ev-go{justify-content:space-between;background:var(--accent);min-height:50px;font-size:15px;font-weight:800;letter-spacing:.05em;padding:0 24px;gap:30px;border-radius:4px;transition:.18s;color:#fff}
+#evEnter{margin-top:4vh;width:clamp(205px,17vw,350px);height:clamp(48px,6.7vh,80px);font-size:clamp(14px,1.16vw,24px)}
+.ev-go:hover{background:#ff7243;transform:translateY(-2px)}
+#evHome button:focus-visible,#evGrid button:focus-visible,#evSettings button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.ev-bottom{position:absolute;bottom:3.6%;left:var(--gutter);right:var(--gutter)}
+.ev-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw}
+.ev-tabs button{gap:1.2vw;text-align:left;padding:0 1.65vw;background:linear-gradient(115deg,#242932bf,#12161ecd);border:1px solid #ffffff2b;backdrop-filter:blur(14px);height:clamp(76px,12vh,144px);border-radius:5px;transition:background .2s,transform .2s;position:relative}
+.ev-tabs button:hover{transform:translateY(-3px);border-color:#fff9}
+#evHome .ev-tabs svg{width:clamp(24px,2.5vw,60px);height:auto;stroke-width:1.55}
+.ev-tabs b{display:block;font-size:clamp(17px,1.8vw,37px);white-space:nowrap}
+.ev-tabs small{display:block;color:#b9c0ca;font-size:clamp(10px,.88vw,17px);padding-top:.6em;white-space:nowrap;font-weight:500}
+.ev-tabs button[aria-pressed=true]{background:linear-gradient(115deg,#ff5729,#e64114);border-color:#ff9166}
+.ev-tabs button[aria-pressed=true] small{color:#fff}
+#evHome footer{margin-top:3vh;gap:2vw;color:#bac0c9;font-size:clamp(10px,.88vw,16px);letter-spacing:.04em}
+#evHome footer span{margin-right:auto}
+#evHome footer button{gap:.55em;letter-spacing:.08em}
+#evHome footer button:hover{color:white}
+#evHome footer small{padding-left:1.7vw;border-left:1px solid #fff3}
+#evHome kbd{border:1px solid #fff5;border-radius:3px;padding:2px 6px;margin-right:4px;color:white}
+#evGrid{background:linear-gradient(90deg,#0b122235,transparent 50%,#080b13ab),linear-gradient(0deg,#080e1ccb,transparent 30%)}
+#evBack{position:absolute;top:6%;left:var(--gutter);background:#10151ed9}
+#evCarInfo{position:absolute;bottom:7%;left:var(--gutter);text-shadow:0 2px 13px #0008}
+#evCarInfo span{font:700 13px monospace;letter-spacing:.05em}
+#evCarInfo h2{font-size:clamp(28px,3.6vw,80px);margin:8px 0 20px}
+.ev-swatches{display:flex;gap:10px}
+.ev-swatches button{width:34px;height:24px;border-radius:4px;border:1px solid #fff7;transform:skewX(-12deg)}
+.ev-swatches button:hover{outline:2px solid white}
+#evSheet,#evSettings,#main-menu-aside,#car-setting-studio,#pause-menu-modal>div{background:#0c111af7!important;border:1px solid #ffffff25;box-shadow:0 12px 55px #0005;border-radius:8px}
+#evSheet,#evSettings{padding:clamp(18px,2vw,42px);width:clamp(350px,34vw,640px);max-height:92dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526077 #10131b}
+#evSheet{position:absolute;right:4vw;top:50%;transform:translateY(-50%)}
+#evSheet *,#evSettings *{touch-action:pan-y!important}
+#evSheet h2,#evSettings h2{font-size:clamp(30px,2.8vw,55px);margin-bottom:12px}
+.ev-track{background:linear-gradient(135deg,#252c3a,#141b25);border-left:3px solid var(--accent);padding:10px 14px;justify-content:space-between;margin:15px 0}
+.ev-track strong,.ev-track small{display:block}
+.ev-track strong{font-size:16px;margin:3px 0}
+.ev-track small{font-size:10px;letter-spacing:.07em;color:#bdc7d5}
+#evSheet .ev-track svg{width:37%;height:72px;background:none;border:0}
+#evSheet label,#evSettings label,#evSettings dl>div{display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #fff2;font-size:13px;min-height:clamp(45px,6.35vh,72px);color:#cdd4df}
+#evSheet select,#evSettings select,#evSettings input{width:63%;appearance:auto;color:#fff;background:#1d2532;padding:7px 9px;border-radius:3px;accent-color:var(--accent)}
+.ev-actions{gap:14px;margin-top:24px}.ev-actions .ev-go{flex:1}
+#evWatch,#evDetail{background:#ffffff17;border-radius:4px;min-height:50px;padding:0 20px;font-size:14px}
+#evSettings{margin:auto;color:#fff;width:min(92vw,470px)}
+#evSettings::backdrop{background:#03050ac9;backdrop-filter:blur(12px)}
+#evSettings header{justify-content:space-between;margin-bottom:15px}
+#evSettings h2{margin:0}
+#evDetail{margin-top:20px;width:100%}
+#evSettings dd{font-weight:700;color:white}
+#evSettings p{margin-top:16px;font-size:13px;color:#a4b3cc;line-height:1.8}
+#menu-submodal{z-index:70}#loading-log,#loading-step{display:none}
+#loading-screen{background:linear-gradient(90deg,#05080edf,#090d15aa),url(../assets/apex.webp) center/cover}
+#loading-bar{background:var(--accent)}
+#loading-title{font:var(--display);font-size:32px}
+#main-menu-aside,#car-setting-studio{overflow-y:auto}
+#hud-top-right .glass,#hud-top-left .glass{background:#080f19b3;border-color:#fff2}
+#evSettings input{touch-action:none!important}
+@media (max-aspect-ratio:6/5){
+  .ev-bg{background-position:68% 48%;background-size:cover,cover,auto 70%;background-repeat:no-repeat;background-color:#080b10}
+  #evHome article{top:17.5%} #evName{font-size:min(12vw,12vh)}
+  #evDesc{font-size:13px}#evEnter{margin-top:2vh}
+  .ev-tabs button{flex-direction:column;align-items:center;justify-content:center;text-align:center;height:10vh;padding:4px 0;gap:8px}
+  .ev-tabs small{display:none}.ev-tabs b{font-size:clamp(13px,2.5vw,22px)}
+  #evHome header{top:3%}
+}
+@media (orientation:portrait){
+  .ev-bg{background:linear-gradient(#080b10 11%,transparent 36%,transparent 58%,#080b10 82%),url(../assets/apex.webp) 78% 51%/auto 55% no-repeat,#080b10}
+  #evHome nav button{min-height:36px;padding:7px}#evHome nav #evGarage{font-size:0;gap:0;padding:7px}
+  #evHome article{top:12%;width:90vw;height:60dvh}
+  #evLabel{font-size:9px}#evName{font-size:min(14vw,9vh);margin:1vh 0}
+  #evDesc{font-size:12px}#evEnter{position:absolute;bottom:0;margin:0;width:100%;min-height:38px;height:6vh}
+  #evHome footer span{display:none}#evHome footer{justify-content:space-between}
+  #evSheet{top:auto;bottom:1.5vh;left:3vw;width:94vw;transform:none;max-height:57dvh;padding:16px}
+  #evCarInfo{top:30%;bottom:auto}#evCarInfo h2{font-size:23px;margin:5px 0 10px}
+  #evBack{top:2%}#evCarInfo span{font-size:11px}
+  #evGrid{background:linear-gradient(0deg,#05090f 50%,transparent 80%)}
+  #evSheet label{min-height:42px}
+  .ev-tabs b{font-size:clamp(10px,2.95vw,18px)}
+  #evHome .ev-tabs svg{width:22px}
+  .ev-bottom{bottom:4%}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #evHome header{top:4%}#evHome nav button{min-height:32px;padding:4px 8px;font-size:11px}
+  #evHome article{top:25%}#evDesc{font-size:12px}.ev-tabs button{height:15vh;min-height:44px}
+  .ev-tabs small,#evHome footer{display:none}
+  .ev-tabs b{font-size:2.15vw}
+  #evName{font-size:14vh}#evEnter{min-height:36px;height:10vh;margin-top:4vh;width:180px}
+  #evSheet{width:43vw;right:2%;padding:14px}#evSheet label{min-height:37px;font-size:11px}
+  .ev-actions{position:sticky;bottom:0;background:#0c111a;margin-top:8px}.ev-go,#evWatch{min-height:38px}
+  #evCarInfo h2{font-size:23px;margin:3px 0 9px}#evCarInfo span{font-size:10px}
+  #evBack{top:3%;min-height:30px;font-size:11px}
+  #evCarInfo{bottom:4%}.ev-swatches button{width:26px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+@media(orientation:portrait){
+.ev-logo{font-size:4.4vw}.ev-logo small{display:none}#evHome nav{gap:1vw}#evHome nav button,#evHome nav #evGarage{padding:1.5vw}#evHome nav svg{width:5vw;height:5vw}
+.ev-bg{background:linear-gradient(#080b10 19%,transparent 35%,transparent 55%,#080b10 76%),url(../assets/apex.webp) 89% 51%/auto 45% no-repeat,#080b10}
+.ev-actions{position:sticky;bottom:-16px;background:#0c111a;padding:8px 0}.ev-actions button{min-height:40px!important}
+#evCarInfo{top:31%}#evSheet{max-height:56dvh}
+}
+#race-start-overlay{top:24%!important}
+#instrument,.cleanHUD #tacho-cluster>:not(#instrument){display:none!important}
+.cleanHUD #tacho-cluster{pointer-events:none!important;top:2.4vh!important;bottom:auto!important;width:auto!important;left:50%!important;transform:translateX(-50%)!important}
+.cleanHUD #instrument{display:block!important;width:clamp(202px,19vw,320px);font-family:Arial,sans-serif;background:linear-gradient(110deg,#060a12bb,#111824e8);backdrop-filter:blur(10px);padding:8px 14px;border-radius:5px;color:white;box-shadow:0 6px 32px #0002;font-variant-numeric:tabular-nums}
+#revTrack{height:5px;background:#ffffff28;overflow:hidden}#revTrack div{height:100%;transform-origin:left;background:linear-gradient(90deg,#70e4ff,white 55%,#ff531d)}
+#instrument .readout{display:flex;align-items:center;justify-content:center;gap:.28em;font:var(--display);font-size:clamp(28px,2.8vw,46px);margin:.18em 0}
+.ev-speed{width:1.5em;text-align:right}
+.ev-speedunit,.ev-rpm,.ev-drive{font:bold .31em/1.1 Arial,sans-serif;color:#c5cfdd}
+.ev-rpm{width:3.2em;text-align:right}
+.ev-gear{color:#ff6b37;min-width:1em;background:#ffffff12;text-align:center}
+.shift-now .ev-gear{color:#fff;background:#f42}
+.ev-pedals{display:flex;height:3px;background:#fff1}
+.ev-pedals>*{width:50%;height:100%;background:#ff4020;transform-origin:right}
+.ev-pedals b{background:#52e3be;transform-origin:left}
+@media(max-width:760px),(max-height:480px){.cleanHUD #tacho-cluster{transform:translateX(-50%) scale(.78)!important}}
+@media(max-width:490px){.cleanHUD #tacho-cluster{transform:translateX(-50%) scale(.59)!important}}
