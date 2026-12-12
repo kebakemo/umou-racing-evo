@@ -103,6 +103,13 @@ function setCameraMode(mode) {
   const vig = document.getElementById('bumper-vignette');
   bumperCamOffset.yaw = 0;
   bumperCamOffset.pitch = 0;
+  if (renderer.overhead) {
+    const label=({hood:'2D NEAR',bumper:'2D WIDE'})[cameraMode] || '2D';
+    if (btn) btn.textContent = 'CAM: '+label+' (C)';
+    if (topLabel) topLabel.textContent = label;
+    vig.classList.add('hidden');
+    return;
+  }
   if (cameraMode === 'hood') {
     if (btn) btn.textContent = 'CAM: HOOD (C)';
     if (topLabel) topLabel.textContent = 'HOOD';
@@ -125,7 +132,9 @@ function setCameraMode(mode) {
     vig.classList.add('hidden');
   }
 }
+if(renderer.overhead)setCameraMode('chase');
 function toggleCamera() {
+  if(renderer.overhead)return setCameraMode(cameraMode==='chase'?'hood':cameraMode==='hood'?'bumper':'chase');
   const next = cameraMode === 'chase' ? 'hood' : cameraMode === 'hood' ? 'bumper' : cameraMode === 'bumper' ? 'drone' : cameraMode === 'drone' ? 'orbit' : 'chase';
   setCameraMode(next);
 }

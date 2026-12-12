@@ -1,8 +1,12 @@
 # UMOU Racing EVO
 
+[ブラウザでプレイ](https://kebakemo.github.io/umou-racing-evo/) · [2D 俯瞰モード](https://kebakemo.github.io/umou-racing-evo/?view=2d)
+
 ![UMOU Racing EVO キービジュアル](assets/apex.webp)
 
 β9.56 をベースにしたブラウザ用ドライビングゲーム。タイトル画像はイメージです。走行中の車両やコースは WebGL で描画します。
+
+WebGL を使えない環境では Canvas 2D の俯瞰表示に切り替わります。物理計算や AI は共通です。2D では C キーで表示範囲を変更できます。車体・路面や景色は簡略表示になり、3D 用のカメラやコース編集には対応していません。
 
 ## はじめる
 
@@ -51,11 +55,15 @@ PC はフォルダーを展開して index.html を Chrome または Edge で開
 
 Python と Playwright を使用する場合は `python -m pip install playwright`、`python -m playwright install chromium` のあと `python tests/smoke.py` を実行します。既存の Chromium を使う場合は環境変数 CHROME に実行ファイルを指定できます。
 
+環境変数 NO_WEBGL=1 を指定すると WebGL を無効にし、2D 表示で描画を含む試験もできます。
+
 最初に物理・音響の29項目を検証します。次の操作試験では描画を省き、10車種の選択、雨の5台戦、再スタート、6コースの発進、ポーズとメニュー復帰を調べます。GPU負荷や運転感覚を測るテストではありません。実機では別途操作と画質を確認してください。
 
 ## GitHub Pages
 
-公開用の新規リポジトリの main 直下に index.html と各ディレクトリを配置します。Settings → Pages → Deploy from a branch で main と /(root) を選び Save を押します。[GitHub の案内](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+この公開版は gh-pages ブランチのルートから配信しています。main の変更を公開するときは、動作確認後に gh-pages にも反映してください。
+
+別のリポジトリで公開する場合は、 main 直下に index.html と各ディレクトリを配置します。Settings → Pages → Deploy from a branch で main と /(root) を選び Save を押します。[GitHub の案内](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 ## クレジット
 

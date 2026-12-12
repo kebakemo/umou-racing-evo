@@ -4,19 +4,23 @@ import os
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+overhead = os.environ.get('NO_WEBGL') == '1'
 with sync_playwright() as w:
-    browser = w.chromium.launch(executable_path=os.environ.get('CHROME'), args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    browser = w.chromium.launch(executable_path=os.environ.get('CHROME'), args=['--disable-webgl'] if overhead else ['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     page = browser.new_page(locale='ja-JP')
     errors = []
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.route('https://**',lambda route: route.abort())
     page.goto((ROOT/'index.html').as_uri(),timeout=90000)
     page.wait_for_selector('#evEnter')
+    assert page.evaluate("!!renderer.overhead") == overhead
     results=page.evaluate("""()=>{runAllPhysicsTests();return [...document.querySelector('#verify-results').children].map(x=>x.textContent)}""")
     print('Physics & audio',sum(r.endswith('PASS') for r in results),'/',len(results),flush=True)
     assert len(results)==29 and all(r.endswith('PASS') for r in results),[r for r in results if not r.endswith('PASS')]
     # CPU-only smoke run. Rendering is separately checked in a real WebGL viewport.
-    page.evaluate("""()=>{renderer.render=()=>{};renderer.compile=()=>{};applyPowerMode('ultra',true)}""")
+    if not overhead:
+        page.evaluate("()=>{renderer.render=()=>{};renderer.compile=()=>{}}")
+    page.evaluate("applyPowerMode('ultra',true)")
     def click(selector):
         page.eval_on_selector(selector,'b=>b.click()')
     click('#evEnter')
@@ -46,6 +50,10 @@ with sync_playwright() as w:
         page.select_option('#evRoute',route)
         click('#evStart')
         page.wait_for_function("id=>activeWorld===id && !menuActive && document.getElementById('loading-screen').classList.contains('hidden')",arg=route,timeout=90000)
+        if overhead:
+            page.keyboard.press('c')
+            page.wait_for_function("document.querySelector('#btn-top-cam-label').textContent.startsWith('2D')")
+            page.wait_for_timeout(180)
         page.keyboard.down('w')
         v=page.evaluate("""()=>{for(let i=0;i<600;i++)stepPhysics(FIXED_DT);return Math.hypot(state.vx,state.vz)}""")
         page.keyboard.up('w')

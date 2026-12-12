@@ -5,7 +5,7 @@
 let powerMode = 'normal'; // 'normal' | 'eco' | 'ultra' (early-declared to prevent TDZ)
 const canvas = document.getElementById('game-canvas');
 const wrap = document.getElementById('canvas-wrap');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const renderer = createDrivingRenderer(canvas);
 renderer.autoClear = false;
 const isMobileLike = (window.innerWidth <= 960) || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
 function getNormalPixelRatio() {
@@ -143,7 +143,7 @@ let currentEnvTex = null, envTarget=null, dynTarget=null, envKey="";
 let dynCubeRT = null, dynCubeCam = null, dynPmrem = null, dynEnvTex = null;
 let dynEnvFrame = 0;
 try {
-  if (typeof THREE.WebGLCubeRenderTarget === 'function' && typeof THREE.CubeCamera === 'function' && typeof THREE.PMREMGenerator === 'function') {
+  if (!renderer.overhead && typeof THREE.WebGLCubeRenderTarget === 'function' && typeof THREE.CubeCamera === 'function' && typeof THREE.PMREMGenerator === 'function') {
     dynCubeRT = new THREE.WebGLCubeRenderTarget(64, {
       format: THREE.RGBAFormat,
       generateMipmaps: true,
@@ -157,7 +157,7 @@ try {
 } catch (e) { console.warn('DynCubeCam skipped:', e); dynCubeRT = null; dynCubeCam = null; dynPmrem = null; }
 function rebuildEnvMap(modeOrBool) {
   try {
-    if (typeof THREE.PMREMGenerator !== 'function') return;
+    if (renderer.overhead || typeof THREE.PMREMGenerator !== 'function') return;
     const mode = modeOrBool === 'studio' ? 'studio' : (modeOrBool === true || modeOrBool === 'night' ? 'night' : 'day');
     const isNight = mode === 'night';
     const key = mode + timeOfDay;
@@ -579,8 +579,8 @@ function initPostFX() {
     postFxReady = false;
   }
 }
-initPostFX();
-reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady ? (postFxUseHalfFloat ? 'HalfFloat HDR Bloom + 3帯域カラグレ有効' : 'LDR Bloom + 3帯域カラグレ有効') : '標準レンダラーで続行', 'STEP 02/10');
+if (!renderer.overhead) initPostFX();
+reportBootProgress(14, renderer.overhead ? '2D 軽量表示の準備完了' : 'WebGL / HDRパイプライン構築完了', postFxReady ? (postFxUseHalfFloat ? 'HalfFloat HDR Bloom + 3帯域カラグレ有効' : 'LDR Bloom + 3帯域カラグレ有効') : '標準レンダラーで続行', 'STEP 02/10');
 
 function resizePostFX() {
   if (!postFxReady || !sceneRT) return;
