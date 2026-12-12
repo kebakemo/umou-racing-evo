@@ -277,7 +277,7 @@ function updateNringRaceAndSpectate(dt) {
       setRaceCinemaHud(false);
       if (raceLightsBoxEl) raceLightsBoxEl.classList.remove('hidden');
       if (raceStartBannerEl) {
-        raceStartBannerEl.textContent = '3';
+        raceStartBannerEl.textContent = '4';
         raceStartBannerEl.className = 'rounded-[2px] px-3 py-0.5 text-sm sm:text-base mono font-black tracking-[0.2em] text-white border border-white/25 bg-[#0b0d10]/70';
       }
     }

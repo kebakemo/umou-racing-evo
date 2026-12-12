@@ -14,6 +14,7 @@ with sync_playwright() as w:
     page.goto((ROOT/'index.html').as_uri(),timeout=90000)
     page.wait_for_selector('#evEnter')
     assert page.evaluate("!!renderer.overhead") == overhead
+    assert page.evaluate("[-1.29,0,59.999,65.75].map(formatHudClock)") == ['0:00.00','0:00.00','1:00.00','1:05.75']
     results=page.evaluate("""()=>{runAllPhysicsTests();return [...document.querySelector('#verify-results').children].map(x=>x.textContent)}""")
     print('Physics & audio',sum(r.endswith('PASS') for r in results),'/',len(results),flush=True)
     assert len(results)==29 and all(r.endswith('PASS') for r in results),[r for r in results if not r.endswith('PASS')]

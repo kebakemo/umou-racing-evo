@@ -1,4 +1,9 @@
 'use strict';
+// A frame timestamp can predate a course load or a clock reset within that frame.
+function formatHudClock(sec) {
+  const ticks=Number.isFinite(sec)?Math.max(0,Math.round(sec*100)):0;
+  return Math.floor(ticks/6000)+':'+String(Math.floor(ticks/100)%60).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0');
+}
 function updateHUD(nowMs, dt) {
   const hudDt = (dt > 0 && dt < 0.25) ? dt : (1 / 60);
   // Every frame: smooth analog tachometer & speedometer needles
@@ -311,7 +316,7 @@ function updateHUD(nowMs, dt) {
     if (UI.tougeAlt) UI.tougeAlt.textContent = `${telemetry.tougeAlt}m`;
     if (UI.tougeGrade) UI.tougeGrade.textContent = `${(telemetry.tougeSlope * 100).toFixed(1)}%`;
     const tSec = (nowMs - state.nurbStartTime) / 1000;
-    if (UI.tougeTime) UI.tougeTime.textContent = `${Math.floor(tSec / 60)}:${(tSec % 60).toFixed(2).padStart(5, '0')}`;
+    if (UI.tougeTime) UI.tougeTime.textContent = `${formatHudClock(tSec)}`;
     if (activeWorld === 'corkscrew' && UI.tougeBest && telemetry.circuitBestText) {
       UI.tougeBest.textContent = telemetry.circuitBestText;
     }
@@ -327,14 +332,14 @@ function updateHUD(nowMs, dt) {
     const tEl = UI.customTime;
     const bEl = UI.customBest;
     const lapSec = (nowMs - customStartTime) / 1000;
-    if (tEl) tEl.textContent = `${Math.floor(lapSec / 60)}:${(lapSec % 60).toFixed(2).padStart(5, '0')}`;
+    if (tEl) tEl.textContent = `${formatHudClock(lapSec)}`;
     const N = customNodes.length;
     if (customClosestIdx >= N * 0.4 && customClosestIdx <= N * 0.6) state.customCp = 1;
     const crossed = customClosed ? (state.customCp === 1 && customLastIdx > N * 0.9 && customClosestIdx < N * 0.1) : (customClosestIdx >= N - 4 && customLastIdx < N - 4);
     if (crossed && lapSec > 5) {
       if (!customBestSec || lapSec < customBestSec) {
         customBestSec = lapSec;
-        if (bEl) bEl.textContent = `BEST ${Math.floor(lapSec / 60)}:${(lapSec % 60).toFixed(2).padStart(5, '0')}`;
+        if (bEl) bEl.textContent = `BEST ${formatHudClock(lapSec)}`;
       }
       customStartTime = nowMs;
       state.customCp = 0;
@@ -347,7 +352,10 @@ function updateHUD(nowMs, dt) {
     if (UI.nringGrade) UI.nringGrade.textContent = `${(telemetry.nringSlope * 100).toFixed(1)}%`;
     if (UI.nringBowl) UI.nringBowl.classList.toggle('hidden', !telemetry.nringInBowl);
     const lapSec = (nowMs - state.nurbStartTime) / 1000;
-    if (UI.nringTime) UI.nringTime.textContent = `${Math.floor(lapSec / 60)}:${(lapSec % 60).toFixed(2).padStart(5, '0')}`;
+    if (UI.nringTime) {
+      const forming = nringRaceMode && (racePhase==='intro'||racePhase==='countdown');
+      UI.nringTime.textContent = formatHudClock(forming ? 0 : lapSec);
+    }
     if (telemetry.nringBestText && UI.nringBest) { UI.nringBest.textContent = telemetry.nringBestText; telemetry.nringBestText = ''; }
     if (telemetry.nringLastText && UI.nringLast) { UI.nringLast.textContent = telemetry.nringLastText; telemetry.nringLastText = ''; }
     if (false && window.__nringMinimapBase && window.__nringMM && UI.nringMinimap && (!window.__lastMmMs || nowMs - window.__lastMmMs >= 50)) {
@@ -373,7 +381,7 @@ function updateHUD(nowMs, dt) {
   } else if (activeWorld === 'circuit' && circuitNodes.length > 0) {
     if (UI.circuitSector) UI.circuitSector.textContent = telemetry.circuitSector;
     const lapSec = (nowMs - state.nurbStartTime) / 1000;
-    if (UI.circuitLapTime) UI.circuitLapTime.textContent = `${Math.floor(lapSec / 60)}:${(lapSec % 60).toFixed(2).padStart(5, '0')}`;
+    if (UI.circuitLapTime) UI.circuitLapTime.textContent = `${formatHudClock(lapSec)}`;
     if (telemetry.circuitBestText && UI.circuitBestLap) {
       UI.circuitBestLap.textContent = telemetry.circuitBestText;
       telemetry.circuitBestText = '';
@@ -446,7 +454,7 @@ function updateHUD(nowMs, dt) {
       if (UI.baylineBest) UI.baylineBest.textContent = telemetry.circuitBestText || 'BEST --:--.--';
       if (UI.baylineTime) {
         const tSec = Math.max(0, (nowMs - state.nurbStartTime) / 1000);
-        UI.baylineTime.textContent = `${Math.floor(tSec / 60)}:${(tSec % 60).toFixed(2).padStart(5, '0')}`;
+        UI.baylineTime.textContent = `${formatHudClock(tSec)}`;
       }
     }
     if (false && activeWorld === 'shuto' && UI.baylineMinimap && typeof SHUTO_MAP !== 'undefined') {
